@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>법인카드 주문 입력</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131813);--ink:light-dark(#222a24,#e5ebe6);--dim:light-dark(#5b6a60,#a1b0a5);--zone:light-dark(#f4f8f3,#18201a);--line:light-dark(#d8e2d9,#2f3b32);--blue:light-dark(#4f7a58,#9cc8a4);--strip:light-dark(#e6f0e3,#1c261e);--field:light-dark(#fff,#111612);--bad:light-dark(#b23a44,#f0949b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2{margin:0;font-weight:600;line-height:1.2}h2{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--field);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.go[aria-busy=true]{cursor:progress;opacity:.75}
+.go{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}
+:focus-visible{outline:3px solid light-dark(#8fbf98,#bfe0c5);outline-offset:1px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--strip);padding-block:18px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top h1{font-size:22px;flex:1 1 200px}
+.sum{font-size:22px;font-weight:600}.sum small{font-size:15px;font-weight:400;color:var(--dim);margin-right:10px}
+.dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.me{font-size:14px;color:var(--dim);margin-right:4px}
+#tabs{display:flex;gap:10px 20px;margin-top:16px;align-items:center}
+#yl{flex:none;width:auto;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:16px;font-weight:600}
+#tl{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#tl button{padding:0;border-color:transparent;background:transparent;font-size:15px;white-space:nowrap}
+#tl button:hover:enabled:not([aria-current]){background:var(--field)}#tl button:disabled{opacity:.35}
+#tl button[aria-current]{background:var(--blue);color:light-dark(#fff,#131813);font-weight:600}
+#vt{display:flex;gap:4px;margin:16px 0 -1px}
+#vt button{padding:0 18px;border-color:transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--dim)}
+#vt button[aria-selected=true]{background:var(--zone);border-color:var(--line);border-bottom-color:var(--zone);color:var(--ink);font-weight:600}
+@media(max-width:640px){#vt button{padding:0 6px;flex:1 1 auto;font-size:14px;white-space:nowrap}#tabs{flex-direction:column;align-items:stretch}#tl{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<header class="top"><div class="in">
+<div class="row"><h1>법인카드 주문 입력</h1>
+<div class="sum num"><small id="cnt"></small><span id="tot"></span></div>
+<div class="dl"><span class="me" id="me"></span><button id="rf" title="다른 사람이 입력한 내용 불러오기">새로고침</button><button id="lo">로그아웃</button><button id="dm" class="go">이 달 엑셀 받기</button><button id="dy">연간 엑셀</button></div></div>
+<nav id="tabs" aria-label="연도와 월 선택"><select id="yl" aria-label="연도"></select><div id="tl"></div></nav>
+<div id="vt" role="tablist" aria-label="보기"><button role="tab" id="v-orders" aria-controls="p-orders">주문 입력·내역</button><button role="tab" id="v-cmp" aria-controls="p-cmp">부서별 합계·전월 비교</button><button role="tab" id="v-find" aria-controls="p-find">부서별 검색</button></div>
+</div></header>
+<style>
+.zone{background:var(--zone);padding-block:22px 24px;border-bottom:1px solid var(--line)}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+label{display:block;font-size:14px;color:var(--dim)}label.w{grid-column:span 2}
+label input,label select,#q,#tf,#ss,textarea{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:16px}
+label.bad input,label.bad select{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+#amt{text-align:right;font-weight:600}
+.acts{grid-column:span 2;display:flex;gap:8px;align-items:end;flex-wrap:wrap}.acts .go{flex:1 1 130px}
+.nt{position:relative}#nf{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);padding:10px 12px;text-align:left;font-size:15px;line-height:1.4;color:var(--ink);border-color:var(--blue);box-shadow:0 6px 18px #0003}#nf:hover,#nf:focus{background:var(--strip)}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:15px;color:var(--dim)}.msg.err{color:var(--bad)}
+.edit{box-shadow:inset 0 4px 0 var(--blue)}
+@media(max-width:640px){form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="p-orders" role="tabpanel" aria-labelledby="v-orders">
+<section class="zone" id="zone"><div class="in">
+<div class="hd"><h2 id="ft">새 주문 입력</h2><button type="button" id="set">기본값·부서 설정</button></div>
+<form id="f" novalidate autocomplete="off">
+<label>주문일자<input id="date" type="date"></label>
+<label>주문업체<input id="vendor" list="lv"></label>
+<label>주문사이트<input id="site" list="ls"></label>
+<label>개수<input id="qty" inputmode="numeric"></label>
+<label class="w">주문 내용 및 옵션<input id="item"></label>
+<label class="w">구매사유(상세히)<input id="reason"></label>
+<label>금액(VAT 포함, 취소는 -)<input id="amt" inputmode="text"></label>
+<label>요청자<input id="by" autocomplete="off"></label>
+<label>부서<select id="team"></select></label>
+<label class="nt">비고<input id="note" placeholder="눌러서 선택 또는 직접 입력"><button type="button" id="nf" hidden>지출결의 확인/영수증 입력 완료</button></label>
+<label>사용부서<input id="dept"></label>
+<label>카드 뒷번호<input id="card" inputmode="numeric" maxlength="4"></label>
+<div class="acts"><button class="go" id="save">저장</button><button type="button" id="copy" hidden>새 주문으로 복사</button><button type="button" id="del" hidden>삭제</button><button type="button" id="clr">비우기</button></div>
+</form>
+<p class="msg" id="msg" role="status"></p>
+<datalist id="lv"></datalist><datalist id="ls"></datalist>
+</div></section>
+<style>
+main{padding-block:26px 60px}
+.tools{display:flex;gap:8px;flex:0 1 420px}#q,#tf,#ss{margin:0}#ss{display:none}
+.so{padding:0!important}.so button{min-height:38px;padding:0 8px;border:0;border-radius:0;background:none;font-weight:500;white-space:nowrap}.so button:hover{background:var(--line)}.so button::after{content:'↕';margin-left:5px;opacity:.45}.so[aria-sort] button{font-weight:600}.so[aria-sort] button::after{opacity:1;content:'▲';font-size:11px}.so[aria-sort=descending] button::after{content:'▼'}
+.scroll{overflow-x:auto;border-block:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}#tb table{min-width:1060px}
+th{background:light-dark(#e3ebe1,#28332a);color:var(--ink);font-weight:500;padding:8px;text-align:left;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+#rows tr{cursor:pointer}#rows tr:hover,#rows tr.on{background:var(--zone)}
+td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.empty{padding:36px 0;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim);margin:8px 0 0}
+#rows td:nth-child(6){min-width:7em}
+@media(max-width:900px){#ss{display:block}.tools{flex-wrap:wrap}.tools>*{flex:1 1 130px}#tb table{min-width:0}#tb thead{display:none}#rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 4px;border-top:1px solid var(--line)}#rows td{border:0;padding:0;order:6}#rows td:empty,#rows td.m0{display:none}#rows td:nth-child(1){order:1}#rows td.amt{order:2;font-size:17px;font-weight:600}#rows td:nth-child(2){order:3;font-weight:500}#rows td:nth-child(10){order:4;text-align:right}#rows td.full,#rows td:nth-child(6){grid-column:1/-1;order:5}#rows td:nth-child(6){order:7}#rows td.dim{color:var(--dim)}}
+</style>
+<main class="in">
+<div class="hd"><h2 id="lt">주문 내역</h2><div class="tools"><input id="q" type="search" placeholder="업체·내용·요청자 검색" aria-label="검색"><select id="tf" aria-label="부서 필터"></select><select id="ss" aria-label="정렬"><option value="">날짜순</option><option value="site1">주문사이트순</option><option value="site-1">주문사이트 역순</option><option value="team1">부서순</option><option value="team-1">부서 역순</option></select></div></div>
+<div class="scroll" id="tb"><table><thead><tr id="hr"><th>주문일자<th>주문업체<th class="so"><button type="button" data-s="site">주문사이트</button><th>주문 내용 및 옵션<th class="r">개수<th class="so"><button type="button" data-s="team">부서</button><th>구매사유(상세히)<th class="r">금액<th>사용부서<th>요청자<th>카드<th>비고</tr></thead><tbody id="rows"></tbody></table></div>
+<p class="empty" id="empty">내역을 불러오는 중입니다.</p>
+<p class="hint">날짜를 누르면 위 입력란에서 수정·복사·삭제할 수 있습니다.</p>
+</main>
+</div>
+<style>
+#vt #v-find[aria-selected=true],#vt #v-cmp[aria-selected=true]{background:var(--bg);border-bottom-color:var(--bg)}
+.pan{padding-block:28px 64px}.pan h2{margin-bottom:14px}
+#ct td{vertical-align:middle;font-size:15px}#ct .ar td{font-weight:600;background:var(--zone)}#ct .ar td:first-child{font-size:15px}#ct .ar~tr:not(.ar):not(.tt) td:first-child{padding-left:22px}#ct .tt td{font-weight:600;border-top:2px solid var(--blue);font-size:16px}
+#ct .up{color:var(--bad)}#ct .dn{color:light-dark(#2f6690,#8fc1e6)}#ct .bc{width:32%}
+#ct .b1,#ct .b2{height:8px;border-radius:0 2px 2px 0;background:light-dark(#bccbbf,#55665a)}#ct .b2{background:var(--blue);margin-top:2px}
+.cn{margin:0 0 14px;color:var(--dim);font-size:15px}
+@media(max-width:760px){#ct .bc{display:none}}
+@media(max-width:640px){#ct .sh{display:none}#ct td,#ct .ar td:first-child,#ct .tt td{font-size:13px;padding:9px 3px}#ct th{font-size:13px;padding:8px 3px}#ct .ar~tr:not(.ar):not(.tt) td:first-child{padding-left:8px}}
+#ct td button{color:inherit;text-decoration-color:var(--line);white-space:normal;text-align:left}
+.ff{display:grid;grid-template-columns:repeat(2,minmax(0,150px)) minmax(0,1fr) auto;gap:12px 14px;align-items:end;margin-bottom:14px}.ff .qk{display:flex;gap:6px}.ff label.w{grid-column:auto}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}#chips button{padding:0 14px;border-radius:22px;font-size:15px}#chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}#chips small{opacity:.75;margin-left:5px;font-size:13px}
+.res{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0}.res b{font-size:20px;font-weight:600}
+#fb table{min-width:980px}#fr td:nth-child(3){min-width:7em}
+@media(max-width:900px){#fb table{min-width:0}#fb thead{display:none}#fr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 4px;border-top:1px solid var(--line)}#fr td{border:0;padding:0;grid-column:1/-1;order:5}#fr td:empty{display:none}#fr td:nth-child(1){grid-column:1;order:1;text-align:left}#fr td:nth-child(6){grid-column:2;order:2;font-size:17px;font-weight:600}#fr td:nth-child(2){grid-column:1;order:3}#fr td:nth-child(7){grid-column:2;order:4;text-align:right}#fr .dim{color:var(--dim)}}
+@media(max-width:640px){.ff{grid-template-columns:repeat(2,minmax(0,1fr))}.ff label.w,.ff .qk{grid-column:1/-1}.ff .qk button{flex:1;padding:0 6px}}
+</style>
+<p class="msg in" id="msg2" role="status" style="margin-top:14px" hidden></p>
+
+<section class="in pan" id="p-cmp" role="tabpanel" aria-labelledby="v-cmp" hidden><h2 id="ch"></h2><p class="cn" id="cn"></p><div class="scroll" id="cb" style="border:0"><table id="ct"><thead><tr><th>부서</th><th class="r" id="c1"></th><th class="r" id="c2"></th><th class="r sh">비중</th><th class="r">증감액</th><th class="r">증감률</th><th class="bc" id="c3"></th></tr></thead><tbody id="cr"></tbody></table></div></section>
+<section class="in pan" id="p-find" role="tabpanel" aria-labelledby="v-find" hidden><h2>부서별 검색</h2>
+<div class="ff"><label>시작 월<select id="m1"></select></label><label>끝 월<select id="m2"></select></label><label class="w">검색어 (업체·내용·요청자 등, 비워도 됩니다)<input id="fq" type="search"></label><div class="qk"><button type="button" data-r="m">이 달</button><button type="button" data-r="y">올해</button><button type="button" data-r="a">전체 기간</button></div></div>
+<div id="chips" role="group" aria-label="부서 선택 (여러 부서 선택 가능)"></div>
+<div class="res"><div><b class="num" id="fs"></b><div class="hint" id="fh" style="margin:2px 0 0"></div></div><button class="go" id="fd">검색 결과 엑셀 받기</button></div>
+<div class="scroll" id="fb"><table><thead><tr><th>주문일자<th>주문업체<th>부서<th>주문 내용 및 옵션<th>구매사유(상세히)<th class="r">금액<th>요청자<th>비고</tr></thead><tbody id="fr"></tbody></table></div>
+</section>
+<style>
+dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#0008}
+dialog label{margin-top:14px}textarea{min-height:230px;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#10131c;color:#fff;padding:8px 8px 8px 18px;border-radius:8px;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:transparent;border-color:#fff8;color:#fff}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">기본값·부서 설정</h2>
+<label>기본 사용부서<input id="sd"></label><label>기본 카드 뒷번호<input id="sc" inputmode="numeric" maxlength="4"></label>
+<label>부서 목록 (한 줄에 하나, "영역 / 부서")<textarea id="st"></textarea></label>
+<p class="msg" id="sm"></p><div class="acts" style="margin-top:10px"><button class="go" id="so">저장</button><button id="sx">닫기</button></div></dialog>
+<style>
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--strip);padding:16px}
+#gate form{display:block;width:min(380px,100%);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:28px}
+#gate h1{font-size:24px;margin-bottom:6px}#gate p{margin:0 0 18px;color:var(--dim);font-size:15px}#gate label{margin-bottom:12px}#gate .go{width:100%;margin-top:6px}
+</style>
+<div id="gate" hidden><form id="lf" autocomplete="on"><h1>법인카드 주문 입력</h1><p>부서에서 받은 아이디와 비밀번호로 로그인하세요.</p>
+<label>아이디<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+<label>비밀번호<input id="lp" type="password" autocomplete="current-password"></label>
+<button class="go" id="lb">로그인</button><p class="msg" id="lm" role="alert"></p></form></div>
+<div id="toast" hidden><span id="tt"></span><button id="tu">되돌리기</button></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),won=n=>Math.round(Number(n)||0).toLocaleString('ko-KR'),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const F=['date','vendor','site','qty','item','reason','amt','by','team','note','dept','card'];
+/* 예전 부서 이름 -> 지금 부서. 저장된 값은 그대로 두고 읽을 때 바꾼다 */
+const ALIAS={"관리":"관리팀","대교":"관리팀","해썹":"식품안전팀","안전":"식품안전팀","드립백":"제품생산팀(가공파트)","제품생산2팀":"제품생산팀(가공파트)","원두":"제품생산팀(원두파트)","제품생산1팀":"제품생산팀(원두파트)","생두":"로스팅(생두)팀","로스팅":"로스팅(생두)팀","물류":"구매자재팀","출고":"출고팀","입출고":"출고팀","물류팀":"출고팀","끄티":"끄티(직원식당)","해외":"기타"},teamOf=t=>ALIAS[t]||t||'';
+let cfg={dept:'물류팀',card:'3458',teams:['생산영역 / 로스팅(생두)팀','생산영역 / 제품생산팀(원두파트)','생산영역 / 제품생산팀(가공파트)','생산영역 / 품질개발팀','입출고영역 / 출고팀','입출고영역 / 구매자재팀','관리영역 / 식품안전팀','관리영역 / 관리팀','관리영역 / 끄티(직원식당)','관리영역 / 기타'],vendors:{},people:{},first:'',old:{}};
+let view='orders',db=null,dls=null,ym=today().slice(0,7),orders=[],live=null,arc=null,prev=null,prevErr=false,loaded=false,stop=null,timer=0,editing=null,undo=null,busy=false,cfgReady=false,cfgStored=false;
+const teams=()=>cfg.teams.map(t=>{const i=t.indexOf('/');return i<0?['',t.trim()]:[t.slice(0,i).trim(),t.slice(i+1).trim()]}).filter(t=>t[1]);
+const NONE='부서 구분 없음';
+const grouped=list=>{const t=teams(),known=new Set(t.map(x=>x[1]));for(const o of list)if(!known.has(o.team||'')){known.add(o.team||'');t.push([cfg.old[o.team]||'이전 구분',o.team||NONE])}
+  const past=list.some(o=>!teams().some(x=>x[1]===o.team));
+  const g=[];for(const [a,n] of t){let k=g.find(x=>x.a===a);if(!k)g.push(k={a,t:[]});k.t.push({n,c:list.filter(o=>(o.team||NONE)===n).length,s:list.filter(o=>(o.team||NONE)===n).reduce((s,o)=>s+o.amt,0)})}
+  if(past)for(const k of g)k.t=k.t.filter(t=>t.c);return g.filter(k=>k.t.length)};
+/* 날짜가 없거나 부서가 정해지지 않은 건 (부서 열이 아예 없던 달은 날짜만 본다) */
+const odd=o=>!o.date||(orders.some(x=>x.team)&&!teams().some(t=>t[1]===o.team));
+const sorted=l=>[...l].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0));
+const say=(t,e)=>{for(const i of ['msg','msg2']){$(i).textContent=t;$(i).className='msg'+(e?' err':'')}$('msg2').hidden=!t||view==='orders'};
+const why=e=>e?.code==='auth'?'로그인이 끝났습니다. 다시 로그인해 주세요.':e?.code==='net'?'서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.':({invalid_argument:'저장 권한이 없거나 값이 올바르지 않습니다.',quota_exceeded:'저장 공간이 가득 찼습니다.',resource_exhausted:'요청이 많습니다. 잠시 후 다시 눌러 주세요.'})[e?.code]||'저장소에 연결하지 못했습니다. 다시 시도해 주세요.';
+
+function opts(){
+  const v=$('team').value,f=$('tf').value,t=teams().map(x=>x[1]);
+  const extra=[...new Set(orders.map(o=>o.team))].filter(x=>x&&!t.includes(x));
+  $('team').innerHTML='<option value="">선택</option>'+[...t,...extra,...(v&&!t.includes(v)&&!extra.includes(v)?[v]:[])].map(x=>`<option>${esc(x)}</option>`).join('');$('team').value=v;
+  const oc=orders.filter(odd).length;$('tf').innerHTML='<option value="">모든 부서</option>'+(oc||f==='?'?`<option value="?">확인 필요 ${oc}건 (날짜·부서 없음)</option>`:'')+[...t,...extra].map(x=>`<option>${esc(x)}</option>`).join('');$('tf').value=f;if($('tf').selectedIndex<0)$('tf').value='';
+  const dl=(i,a)=>$(i).innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('');
+  dl('lv',Object.keys(cfg.vendors).sort());dl('ls',[...new Set(['쿠팡','네이버','자사몰','자사','지마켓','11번가','배민'])]);
+}
+const range=()=>{const t=today().slice(0,7);return [[cfg.first||t,ym].sort()[0],[t,ym].sort()[1]]};
+function tabs(){
+  const [lo,hi]=range(),y=ym.slice(0,4);let a='',b='';
+  for(let k=+hi.slice(0,4);k>=+lo.slice(0,4);k--)a+=`<option value="${k}">${k}년</option>`;
+  for(let m=1;m<13;m++){const k=y+'-'+p2(m);b+=`<button type="button" data-m="${k}"${k===ym?' aria-current="true"':''}${k<lo||k>hi?' disabled':''}>${m}월</button>`}
+  if(tabs.h!==a+b){tabs.h=a+b;$('yl').innerHTML=a;$('tl').innerHTML=b}$('yl').value=y;
+}
+const add=(l,n)=>l.filter(o=>(o.team||NONE)===n).reduce((s,o)=>s+o.amt,0),total=l=>l.reduce((s,o)=>s+o.amt,0);
+const before=k=>{const [y,m]=k.split('-').map(Number);return m>1?y+'-'+p2(m-1):(y-1)+'-12'},mon=k=>k.slice(0,4)===ym.slice(0,4)?+k.slice(5)+'월':k.slice(0,4)+'년 '+ +k.slice(5)+'월';
+const sg=n=>(n>0?'+':n<0?'−':'')+won(Math.abs(n)),rate=(c,p)=>p>0?(v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%')(Math.round((c-p)/p*1000)/10):p===0&&c>0?'신규':'-';
+const partial=k=>k===today().slice(0,7)?`${+k.slice(5)}월은 아직 진행 중이라 ${+today().slice(8)}일까지 입력된 금액입니다. `:'';
+const renamed=(a,b)=>{const A=new Set(a.map(o=>o.team)),B=new Set(b.map(o=>o.team)),k=new Set(teams().map(x=>x[1]));return a.length&&b.length&&[...A,...B].some(t=>!k.has(t)&&A.has(t)!==B.has(t))?'지금 부서 목록에 없는 구분은 맨 아래 이전 구분에 따로 표시했습니다.':''};
+function drawCmp(){
+  const pk=before(ym),has=!!prev?.length;$('ch').textContent=`${mon(ym)} 부서별 카드사용 합계와 전월 비교`;$('c1').textContent=mon(pk);$('c2').textContent=mon(ym);$('c3').textContent=`${mon(pk)}(위) · ${mon(ym)}(아래)`;
+  const no=!loaded?'내역을 불러오는 중입니다.':!orders.length&&!has?'두 달 모두 입력된 내역이 없습니다.':'';
+  $('cb').hidden=!!no;if(no)return $('cn').textContent=no;
+  $('cn').textContent=partial(ym)+(prevErr?'전월 내역을 불러오지 못했습니다. 다른 달을 눌렀다가 다시 열어 주세요.':!prev?'전월 내역을 불러오는 중입니다.':!has?`${mon(pk)} 내역이 없어 합계만 표시합니다.`:renamed(orders,prev));
+  const P=prev||[],all=total(orders),g=grouped([...orders,...P]).map(x=>({a:x.a,t:x.t.map(t=>({n:t.n,c:add(orders,t.n),p:add(P,t.n)}))})),mx=Math.max(1,...g.flatMap(x=>x.t.flatMap(t=>[t.c,t.p])));
+  const row=(n,p,c,k,b)=>{const d=has?(c>p?'up':c<p?'dn':''):'';return `<tr class="${k}"><td>${b?`<button type="button" data-t="${esc(n)}" title="이 부서 내역 검색">${esc(n).replace('(','<wbr>(')}</button>`:esc(n)}</td><td class="num">${has?won(p):'-'}</td><td class="num">${won(c)}</td><td class="num sh">${all>0?(c/all*100).toFixed(1)+'%':'-'}</td><td class="num ${d}">${has?sg(c-p):'-'}</td><td class="num ${d}">${has?rate(c,p):'-'}</td><td class="bc">${b?`<div class="b1" style="width:${Math.max(0,p)/mx*100}%"></div><div class="b2" style="width:${Math.max(0,c)/mx*100}%"></div>`:''}</td></tr>`},s=(l,k)=>l.reduce((q,t)=>q+t[k],0);
+  $('cr').innerHTML=g.map(x=>row(x.a,s(x.t,'p'),s(x.t,'c'),'ar')+x.t.map(t=>row(t.n,t.p,t.c,'',1)).join('')).join('')+row('합계',total(P),all,'tt');
+}
+$('cr').onclick=e=>{const t=e.target.dataset.t;if(t){pick=new Set([t]);f1=f2=ym;$('fq').value='';show('find')}};
+
+/* 부서별 검색: 기간을 읽어 온 뒤 부서·검색어로 거른다 */
+let f1='',f2='',pick=new Set(),found=[],pool=null,job=0;
+const short=k=>k.slice(0,4)+'년 '+ +k.slice(5)+'월',nextM=k=>{const [y,m]=k.split('-').map(Number);return m<12?y+'-'+p2(m+1):(y+1)+'-01'};
+function openFind(){if(!f1)f1=f2=ym;loadFind()}
+async function loadFind(){
+  const [lo,hi]=range(),a=[];for(let k=[lo,f1].sort()[0];k<=[hi,f2].sort()[1];k=nextM(k))a.unshift(k);const o=a.map(k=>`<option value="${k}">${short(k)}</option>`).join('');$('m1').innerHTML=$('m2').innerHTML=o;$('m1').value=f1;$('m2').value=f2;
+  pool=null;drawFind();if(!db)return;const me=++job;
+  try{const l=await fetchRange(f1,f2);if(me===job){pool=l;drawFind()}}catch(e){if(me===job){$('fs').textContent='';$('fh').textContent='내역을 불러오지 못했습니다. 기간을 다시 선택해 주세요.'}}
+}
+const hit=o=>{const q=$('fq').value.trim().toLowerCase();return !q||[o.vendor,o.item,o.reason,o.by,o.site,o.note].join(' ').toLowerCase().includes(q)};
+function drawFind(){
+  const l=(pool||[]).filter(hit),cnt=new Map();for(const o of l)cnt.set(o.team||NONE,(cnt.get(o.team||NONE)||0)+1);
+  const names=[...teams().map(t=>t[1]),...cnt.keys(),...pick].filter((x,i,s)=>s.indexOf(x)===i&&(cnt.has(x)||pick.has(x)));
+  found=pick.size?l.filter(o=>pick.has(o.team||NONE)):l;
+  $('chips').innerHTML=`<button type="button" aria-pressed="${!pick.size}" data-t="">모든 부서</button>`+names.map(n=>`<button type="button" aria-pressed="${pick.has(n)}" data-t="${esc(n)}">${esc(n)}<small>${cnt.get(n)||0}</small></button>`).join('');
+  $('fs').textContent=pool?`${won(found.length)}건, ${won(total(found))}원`:'불러오는 중입니다.';
+  const span=f1===f2?short(f1):short(f1)+' ~ '+short(f2),max=300;$('fh').textContent=pool?span+(found.length>max?` · 화면에는 최근 ${max}건만 보이고, 엑셀에는 모두 들어갑니다.`:''):'';
+  $('fd').disabled=!found.length||!dls||busy;$('fb').hidden=!found.length;
+  $('fr').innerHTML=found.slice(-max).reverse().map(o=>`<tr><td class="num">${o.date?esc((f1.slice(0,4)===f2.slice(0,4)?'':o.date.slice(0,4)+'년 ')+ +o.date.slice(5,7)+'월 '+ +o.date.slice(8)+'일'):'날짜 없음'}</td><td>${esc(o.vendor)}</td><td class="dim">${esc(o.team)}</td><td>${esc(o.item)}</td><td class="dim">${esc(o.reason)}</td><td class="num">${won(o.amt)}</td><td class="dim">${esc(o.by)}</td><td class="dim">${esc(o.note)}</td></tr>`).join('');
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(!t)pick.clear();else pick.has(t)?pick.delete(t):pick.add(t);drawFind();[...$('chips').children].find(x=>x.dataset.t===t)?.focus()};
+$('fq').oninput=drawFind;
+$('m1').onchange=()=>{f1=$('m1').value;if(f2<f1)f2=f1;loadFind()};$('m2').onchange=()=>{f2=$('m2').value;if(f1>f2)f1=f2;loadFind()};
+document.querySelector('.qk').onclick=e=>{const k=e.target.dataset.r;if(!k)return;const [lo,hi]=range();if(k==='m')f1=f2=ym;else if(k==='a'){f1=lo;f2=hi}else{const y=ym.slice(0,4);f1=y+'-01'<lo?lo:y+'-01';f2=y+'-12'>hi?hi:y+'-12'}loadFind()};
+$('fd').onclick=()=>{const t=[...pick],ok=s=>s.replace(/[^0-9A-Za-z가-힣]/g,''),name=t.length?ok(t[0])+(t.length>1?`외${t.length-1}개부서`:''):'전체부서',q=ok($('fq').value),list=found,many=f1.slice(0,4)!==f2.slice(0,4);
+  out(`법인카드_내역_${name}${q?'_'+q:''}_${f1.replace('-','')}${f1===f2?'':'-'+f2.replace('-','')}.xlsx`,async()=>[[['검색 내역',list]],{many}])};
+function show(v){view=v;$('msg2').hidden=true;for(const k of ['orders','cmp','find']){$('p-'+k).hidden=k!==v;const b=$('v-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}if(v==='find')openFind()}
+$('vt').onclick=e=>{if(e.target.id)show(e.target.id.slice(2))};
+$('vt').onkeydown=e=>{const a=['orders','cmp','find'],d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=a[(a.indexOf(view)+d)%3];show(n);$('v-'+n).focus()}};
+/* 주문사이트·부서 정렬. 같은 값끼리는 최근 날짜순, 빈 값은 늘 맨 뒤 */
+let by='',dir=1;
+function arrange(l){
+  document.querySelectorAll('#hr .so').forEach(x=>{const on=x.firstChild.dataset.s===by;on?x.setAttribute('aria-sort',dir>0?'ascending':'descending'):x.removeAttribute('aria-sort')});$('ss').value=by&&by+dir;
+  if(!by)return l;const t=teams().map(x=>x[1]),cmp=by==='team'?(a,b)=>{const i=t.indexOf(a),j=t.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'ko')}:(a,b)=>a.localeCompare(b,'ko');
+  return l.sort((a,b)=>!a[by]-!b[by]||dir*cmp(a[by]||'',b[by]||''));
+}
+$('hr').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(by!==s){by=s;dir=1}else if(dir>0)dir=-1;else{by='';dir=1}draw()};
+$('ss').onchange=e=>{const v=e.target.value;by=v.slice(0,4);dir=+v.slice(4)||1;draw()};
+function draw(){tabs();if(view==='find')$('fd').disabled=!found.length||!dls||busy;
+  const [y,m]=ym.split('-');$('dy').textContent=y+'년 전체';
+  const sum=orders.reduce((s,o)=>s+o.amt,0);$('cnt').textContent=`${y}년 ${+m}월`+(loaded?' '+orders.length+'건':'');$('tot').textContent=loaded?won(sum)+'원':'';
+  $('dm').disabled=!loaded||!orders.length||!dls||busy;$('dy').disabled=!db||!dls||busy;
+  const q=$('q').value.trim().toLowerCase(),t=$('tf').value;
+  const l=arrange(sorted(orders).reverse().sort((a,b)=>!!a.date-!!b.date)).filter(o=>(!t||(t==='?'?odd(o):o.team===t))&&(!q||[o.vendor,o.item,o.reason,o.by,o.site,o.note].join(' ').toLowerCase().includes(q)));
+  $('lt').textContent=(q||t)?`주문 내역 ${l.length}건, ${won(l.reduce((s,o)=>s+o.amt,0))}원`:'주문 내역';
+  $('rows').innerHTML=l.map(o=>`<tr data-id="${esc(o.id)}" class="${o.id===editing?'on':''}"><td><button type="button"${o.date?'':' style="color:var(--bad);font-weight:600"'}>${o.date?`${+o.date.slice(5,7)}월 ${+o.date.slice(8)}일`:'날짜 없음'}</button></td><td>${esc(o.vendor)}</td><td class="m0">${esc(o.site)}</td><td class="full">${esc(o.item)}</td><td class="num m0">${esc(o.qty)}</td><td class="dim">${esc(o.team)}</td><td class="full dim">${esc(o.reason)}</td><td class="num amt">${won(o.amt)}</td><td class="m0">${esc(o.dept)}</td><td class="dim">${esc(o.by)}</td><td class="m0 num">${esc(o.card)}</td><td class="full dim">${esc(o.note)}</td></tr>`).join('');
+  $('tb').hidden=!l.length;$('empty').hidden=!!l.length;
+  if(loaded)$('empty').textContent=orders.length?'조건에 맞는 내역이 없습니다.':'이 달에는 아직 입력된 주문이 없습니다. 위에서 첫 주문을 입력해 주세요.';
+drawCmp();
+}
+/* 구글 Apps Script 서버와 주고받기 */
+const TK='card-token',UK='card-user';let token='',me='';try{token=localStorage.getItem(TK)||'';me=localStorage.getItem(UK)||''}catch{}
+async function api(action,data){
+  if(!window.API_URL)throw {code:'setup'};
+  let res;try{res=await fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...data})})}catch(x){throw {code:'net'}}
+  let j;try{j=await res.json()}catch(x){throw {code:'net'}}
+  if(!j.ok){if(j.error==='auth')gate('로그인이 끝났습니다. 다시 로그인해 주세요.');throw {code:j.error,message:j.msg}}
+  return j;
+}
+const clean=r=>({...r,team:teamOf(r.team),amt:Number(r.amt)||0,date:String(r.date||''),ym:String(r.ym||'')});
+async function fetchMonth(k){return (await api('month',{ym:k})).rows.map(clean)}
+async function fetchRange(a,b){return (await api('range',{a,b})).rows.map(clean).sort((x,y)=>x.ym<y.ym?-1:x.ym>y.ym?1:x.date<y.date?-1:x.date>y.date?1:(x.at||0)-(y.at||0))}
+let seq=0;
+async function refresh(quiet){
+  const at=ym,me2=++seq;
+  try{const [a,b]=await Promise.all([fetchMonth(at),fetchMonth(before(at))]);if(me2!==seq||at!==ym)return;orders=a;prev=b;prevErr=false;loaded=true;clearTimeout(timer);opts();draw()}
+  catch(e){if(me2!==seq)return;clearTimeout(timer);if(!quiet||!loaded){$('empty').hidden=false;$('empty').textContent=why(e)}}
+}
+function watch(){
+  clearTimeout(timer);orders=[];prev=null;prevErr=loaded=false;$('empty').textContent='내역을 불러오는 중입니다.';draw();if(!db)return;
+  timer=setTimeout(()=>{if(!loaded)$('empty').textContent='서버 응답이 늦어지고 있습니다. 잠시만 기다려 주세요.'},10000);
+  refresh();
+}
+const put=async(id,m,o)=>{await(o?api('save',{row:{...o,id}}):api('del',{id}))};
+const go=k=>{if(!k||k===ym)return;if(editing){blank();say('')}ym=k;watch();if(view==='find'){f1=f2=k;loadFind()}};
+$('tl').onclick=e=>go(e.target.dataset.m);
+$('yl').onchange=e=>{const [lo,hi]=range();let k=e.target.value+ym.slice(4);go(k<lo?lo:k>hi?hi:k)};
+$('q').oninput=draw;$('tf').onchange=draw;
+
+const parseAmt=s=>{const t=String(s).replace(/[,\s원₩]/g,'').replace(/^[−–]/,'-');return /^-?\d+$/.test(t)?Number(t):NaN};
+$('amt').onblur=()=>{const n=parseAmt($('amt').value);if(!isNaN(n))$('amt').value=won(n)};
+$('vendor').onchange=()=>{const s=cfg.vendors[$('vendor').value.trim()];if(s&&!$('site').value)$('site').value=s};
+
+const fixed=$('nf').textContent,noteMenu=on=>$('nf').hidden=!on||$('note').value.includes(fixed);
+$('note').onfocus=$('note').onclick=()=>noteMenu(true);
+$('note').oninput=()=>noteMenu(true);
+$('note').onkeydown=e=>{if(e.key==='Escape')noteMenu(false);if(e.key==='ArrowDown'&&!$('nf').hidden){e.preventDefault();$('nf').focus()}};
+document.querySelector('.nt').addEventListener('focusout',e=>{if(e.relatedTarget!==$('nf')&&e.relatedTarget!==$('note'))noteMenu(false)});
+$('nf').onmousedown=e=>e.preventDefault();
+$('nf').onclick=e=>{e.preventDefault();const t=$('note').value.trim();$('note').value=t?fixed+' / '+t:fixed;$('note').focus();noteMenu(false);draft()};
+const draft=()=>{try{editing?0:localStorage.setItem('card-draft',JSON.stringify(Object.fromEntries(F.filter(k=>k!=='by').map(k=>[k,$(k).value]))))}catch{}};
+$('f').oninput=e=>{e.target.closest('label')?.classList.remove('bad');draft()};
+function mode(id){editing=id;$('ft').textContent=id?'주문 수정':'새 주문 입력';$('save').textContent=id?'수정 저장':'저장';$('copy').hidden=$('del').hidden=!id;$('clr').textContent=id?'수정 취소':'비우기';$('zone').classList.toggle('edit',!!id);document.querySelectorAll('label.bad').forEach(x=>x.classList.remove('bad'));draw()}
+function blank(keep){const d=keep?$('date').value:today();for(const k of F)$(k).value='';$('date').value=d;$('qty').value=1;$('dept').value=cfg.dept;$('card').value=cfg.card;mode(null);draft()}
+function fill(o){for(const k of F)if(k!=='team')$(k).value=k==='amt'?won(o.amt):o[k]??'';if(o.team&&![...$('team').options].some(x=>x.value===o.team))$('team').add(new Option(o.team));$('team').value=o.team||''}
+$('rows').onclick=e=>{const id=e.target.closest('tr')?.dataset.id,o=orders.find(x=>x.id===id);if(!o||String(getSelection()))return;fill(o);mode(id);say('');$('zone').scrollIntoView({block:'start'});$('item').focus({preventScroll:true})};
+$('clr').onclick=()=>{blank();say('')};
+$('copy').onclick=()=>{const d=today();mode(null);$('date').value=d;$('note').value='';draft();say('복사했습니다. 날짜와 금액을 확인하고 저장해 주세요.');$('amt').focus()};
+const body=o=>{const {id,...r}=o;return r};
+$('del').onclick=async()=>{const o=orders.find(x=>x.id===editing);if(!o||busy)return;busy=true;try{await put(o.id,o.ym,null);undo=o;refresh(1);blank();say('');$('tt').textContent=`${o.vendor} ${won(o.amt)}원을 삭제했습니다.`;$('toast').hidden=false;clearTimeout($('toast').t);$('toast').t=setTimeout(()=>$('toast').hidden=true,10000)}catch(e){say(why(e),1)}busy=false;draw()};
+$('tu').onclick=async()=>{$('toast').hidden=true;try{await put(undo.id,undo.ym,body(undo));refresh(1);say('삭제를 되돌렸습니다.')}catch(e){say(why(e),1)}};
+$('f').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;if(!db)return say('저장소에 연결되지 않아 저장할 수 없습니다.',1);
+  const v=Object.fromEntries(F.map(k=>[k,$(k).value.trim()])),bad=[],old=orders.find(o=>o.id===editing);
+  for(const k of ['date','vendor','item','amt','by','team'])if(!v[k]&&!(old&&!old[k]))bad.push(k);
+  v.amt=parseAmt(v.amt);if(isNaN(v.amt)&&!bad.includes('amt'))bad.push('amt');
+  v.qty=Number(String(v.qty||1).replace(/,/g,''));if(!(v.qty>0))bad.push('qty');
+  document.querySelectorAll('form label').forEach(l=>l.classList.toggle('bad',bad.includes(l.querySelector('input,select').id)));
+  if(bad.length){say('표시된 칸을 확인해 주세요. 금액은 숫자만 입력합니다.',1);$(bad[0]).focus();return}
+  const o={...v,ym:old&&old.date===v.date?old.ym:v.date.slice(0,7),at:old?.at||Date.now()};
+  busy=true;const lab=$('save').textContent;$('save').disabled=true;$('save').textContent='저장 중…';$('save').setAttribute('aria-busy','true');say('저장 중입니다…');
+  try{
+    if(editing)await put(editing,o.ym,o);else await api('save',{row:o});
+    const was=editing;blank(!was);say(`${was?'수정':'저장'}했습니다: ${o.vendor} ${won(o.amt)}원`);$('vendor').focus({preventScroll:true});
+    if(o.ym!==ym){ym=o.ym;watch()}else refresh(1);
+    if(cfgReady&&o.ym===today().slice(0,7)&&o.team&&o.by&&o.vendor&&(cfg.vendors[o.vendor]!==o.site||false)){cfg.vendors={...cfg.vendors,[o.vendor]:o.site};
+      api('setSettings',{patch:{vendors:{[o.vendor]:o.site}}}).catch(()=>{})}
+  }catch(x){say(why(x),1)}
+  busy=false;$('save').disabled=false;$('save').removeAttribute('aria-busy');if($('save').textContent==='저장 중…')$('save').textContent=lab;draw();
+};
+
+$('set').onclick=()=>{$('sd').value=cfg.dept;$('sc').value=cfg.card;$('st').value=cfg.teams.join('\n');$('sm').textContent='';$('dlg').showModal()};
+$('sx').onclick=()=>$('dlg').close();
+$('so').onclick=async()=>{const t=$('st').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!t.length)return $('sm').textContent='부서를 한 개 이상 입력해 주세요.';
+  if(!cfgReady)return $('sm').textContent='설정을 아직 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.';
+  const n={dept:$('sd').value.trim(),card:$('sc').value.trim(),teams:t};try{await api('setSettings',{patch:n});cfg={...cfg,...n};if(!editing){$('dept').value=cfg.dept;$('card').value=cfg.card}opts();draw();$('dlg').close()}catch(e){$('sm').textContent=why(e)}};
+
+/* 엑셀: 원본 양식과 같은 열·서식·수식·차트 */
+function sheet(wb,m,list,opt){
+  if(!opt)list=sorted(list);const nm=opt?m:m+'월',ws=wb.addWorksheet(nm,{views:[{state:'frozen',ySplit:1}]}),n=list.length,last=n+1,tr=n+2;
+  const fn={name:'맑은 고딕',size:9},mid={horizontal:'center',vertical:'middle'},hair={style:'hair'},thin={style:'thin'},won='#,##0_ ',day=opt?.many?'yyyy-mm-dd':'m"월"\\ d"일";@';
+  [9.8,21.9,10.8,28.8,4.5,22.4,40,10.9,8.9,6,7.4,30.5].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ['주문일자','주문업체','주문사이트','주문 내용 및 옵션','개수',null,'구매사유(상세히)','금액(Vat포함)','사용부서','요청자','카드 뒷번호'].forEach((h,i)=>{const c=ws.getCell(1,i+1);c.value=h;c.font=fn;c.alignment=mid;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9D9D9'}};c.border={left:hair,right:hair,bottom:thin}});
+  const T=teams().map(t=>t[1]),dv='"'+T.join(',')+'"';
+  list.forEach((o,i)=>{const r=i+2,[y,mo,d]=o.date.split('-').map(Number),card=/^[1-9]\d*$/.test(o.card)?+o.card:o.card||null;ws.getRow(r).height=24;
+    [o.date?new Date(Date.UTC(y,mo-1,d)):null,o.vendor,o.site,o.item,+o.qty||1,o.team,o.reason,o.amt,o.dept,o.by,card].forEach((v,j)=>{const c=ws.getCell(r,j+1);c.value=v===''?null:v;c.font=j===10?{...fn,size:8}:fn;c.alignment=j===3||j===6?{...mid,wrapText:true}:mid;c.border={left:hair,right:hair,top:r>2?hair:thin,bottom:hair};if(j===0)c.numFmt=day;if(j===7)c.numFmt=won});
+    if(o.note){const c=ws.getCell(r,12);c.value=o.note;c.font={...fn,size:11};c.alignment={vertical:'middle'};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFBE5D6'}}}});
+  if(dv.length<256&&!T.some(t=>/[,"]/.test(t)))ws.dataValidations.add(`F2:F${last}`,{type:'list',allowBlank:true,formulae:[dv]});
+  const f=(a,x,v)=>{const c=ws.getCell(a);c.value={formula:x,result:v};c.font=fn;c.alignment=mid;c.numFmt=won;return c};
+  const tot=list.reduce((s,o)=>s+o.amt,0);f('H'+tr,`SUM(H2:H${last})`,tot);ws.autoFilter=`A1:K${tr}`;
+  const s=tr+2,cols=['FFFFF2CC','FFDDEBF7','FFE2EFDA','FFEDEDED'];let r=s;const cat=[];
+  grouped(list).map(g=>opt?{...g,t:g.t.filter(t=>t.c)}:g).filter(g=>g.t.length).forEach((g,gi)=>{const a=r;for(const t of g.t){const x=f('H'+r,t.n===NONE?`SUMIF($F$2:$F$${last},"",$H$2:$H$${last})`:`SUMIF($F$2:$H$${last},$G$${r},$H$2:$H$${last})`,t.s),y=ws.getCell('G'+r),z=ws.getCell('F'+r);y.value=t.n;if(r===a)z.value=g.a;
+      for(const c of [x,y,z]){c.font=fn;c.alignment={...mid,wrapText:c===y};c.border={left:thin,right:thin,top:thin,bottom:thin};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:cols[gi%4]}}}cat.push([r===a?g.a:'',t.n,t.s]);r++}
+    if(r-a>1)ws.mergeCells(`F${a}:F${r-1}`);f('I'+(r-1),`SUM(H${a}:H${r-1})`,g.t.reduce((q,t)=>q+t.s,0))});
+  f('H'+r,`SUM(H${s}:H${r-1})`,tot);
+  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printArea:`A1:K${r}`,margins:{left:.7,right:.7,top:.75,bottom:.75,header:.3,footer:.3}};
+  return {id:ws.id,from:[0,s-2],to:[3,r+2],title:'부서별 카드사용 분포',cats:`'${nm}'!$F$${s}:$G$${r-1}`,cat,ser:[{f:`'${nm}'!$H$${s}:$H$${r-1}`,v:cat.map(c=>c[2]),c:'4472C4'}]};
+}
+/* 부서별 합계·전월 비교를 한 탭에. M: 오래된 달부터 [연-월, 내역], base: 그 전달 [연-월, 내역] */
+function summary(wb,M,base){
+  const fn={name:'맑은 고딕',size:9},mid={horizontal:'center',vertical:'middle'},thin={style:'thin'},box={left:thin,right:thin,top:thin,bottom:thin},W='#,##0_ ',D='+#,##0_ ;-#,##0_ ;0_ ',P='+0.0%;-0.0%;0.0%',cols=['FFFFF2CC','FFDDEBF7','FFE2EFDA','FFEDEDED'];
+  const one=M.length===1,g=grouped([...M.flatMap(m=>m[1]),...base[1]]),T=g.flatMap((x,i)=>x.t.map((t,j)=>({a:j?'':x.a,i,n:t.n}))),L=i=>String.fromCharCode(64+i),n=T.length,rows=n+g.length+1,yy=M[0][0].slice(0,4),has=base[1].length;
+  const name='부서별 합계·전월 비교',ws=wb.addWorksheet(name,{views:[one?{state:'frozen',xSplit:2,ySplit:3}:{state:'frozen',xSplit:2}]});ws.getColumn(1).width=12;ws.getColumn(2).width=24;
+  const put=(r,c,f,v,fmt,b)=>{const x=ws.getCell(r,c);x.value=f?{formula:f,result:v}:v;x.font={...fn,bold:!!b};x.alignment={horizontal:'right',vertical:'middle'};x.border=box;x.numFmt=fmt};
+  /* 제목·머리글·부서 이름 칸을 그리고 행 위치를 돌려준다 (H: 머리글 행) */
+  const frame=(H,title,heads,note)=>{const A=g.map((x,i)=>{const f=T.findIndex(t=>t.i===i);return{a:x.a,s:H+1+f,e:H+f+x.t.length}}),e=H+n,sub=e+1,tot=H+rows;
+    const t=ws.getCell(H-2,1);t.value=title;t.font={...fn,size:13,bold:true};if(note){const q=ws.getCell(H-1,1);q.value=note;q.font={...fn,color:{argb:'FF666666'}}}
+    ['영역','부서',...heads].forEach((x,i)=>{const c=ws.getCell(H,i+1);c.value=x;c.font=fn;c.alignment=mid;c.border=box;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9D9D9'}};if(i>1)ws.getColumn(i+1).width=13});
+    const lab=(r,c,v,i,b)=>{const x=ws.getCell(r,c);x.value=v;x.font={...fn,bold:!!b};x.alignment=mid;x.border=box;if(i!=null)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:cols[i%4]}}};
+    T.forEach((t,j)=>{lab(H+1+j,1,t.a||null,t.i);lab(H+1+j,2,t.n,t.i)});A.forEach((x,i)=>{if(x.e>x.s)ws.mergeCells(x.s,1,x.e,1);lab(sub+i,1,x.a+' 소계',i);lab(sub+i,2,null,i);ws.mergeCells(sub+i,1,sub+i,2)});lab(tot,1,'합계',null,1);lab(tot,2,null);ws.mergeCells(tot,1,tot,2);
+    const col=(c,list,k)=>{const val=t=>add(list,t.n),z=list.length+1,q=`'${k}월'!`;
+      T.forEach((t,j)=>put(H+1+j,c,k&&list.length?`SUMIF(${q}$F$2:$F$${z},${t.n===NONE?'""':'$B'+(H+1+j)},${q}$H$2:$H$${z})`:null,val(t),W));
+      const S=A.map((x,i)=>{const v=T.filter(t=>t.i===i).reduce((s,t)=>s+val(t),0);put(sub+i,c,`SUM(${L(c)}${x.s}:${L(c)}${x.e})`,v,W);return v}),v=S.reduce((s,x)=>s+x,0);put(tot,c,`SUM(${L(c)}${H+1}:${L(c)}${e})`,v,W,1);return [...T.map(val),...S,v]};
+    return {e,tot,col}};
+  const H=3,now=partial(M[M.length-1][0]).trim(),cat=T.map(t=>[t.a,t.n]),note=[now,has?'':short(base[0])+' 내역이 없어 전월 비교는 빈칸(-)입니다.',renamed(M.flatMap(m=>m[1]),one?base[1]:M[0][1])].filter(Boolean).join(' '),ref=(c,a,b)=>`'${name}'!$${c}$${a}:$${c}$${b}`;
+  if(one){
+    const k=frame(H,`${short(M[0][0])} 부서별 카드사용 합계와 전월 비교`,[short(base[0]),short(M[0][0]),'비중','증감액','증감률'],note),p=k.col(3,base[1]),c=k.col(4,M[0][1],M[0][0]),all=c[rows-1];
+    for(let r=0;r<rows;r++){const y=H+1+r,b=r===rows-1;put(y,5,`IF($D$${k.tot}=0,0,D${y}/$D$${k.tot})`,all?c[r]/all:0,'0.0%',b);put(y,6,has?`D${y}-C${y}`:null,has?c[r]-p[r]:'-',D,b);put(y,7,has?`IF(C${y}>0,(D${y}-C${y})/C${y},IF(AND(C${y}=0,D${y}>0),"신규","-"))`:null,!has?'-':p[r]>0?(c[r]-p[r])/p[r]:p[r]===0&&c[r]>0?'신규':'-',P,b)}
+    ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0};
+    return [{id:ws.id,from:[0,k.tot+1],to:[7,k.tot+Math.max(24,Math.round(n*1.8))],title:'부서별 전월 비교',cats:`'${name}'!$A$${H+1}:$B$${k.e}`,cat,ser:[{n:`'${name}'!$C$${H}`,t:short(base[0]),f:ref('C',H+1,k.e),v:p.slice(0,n),c:'BFBFBF'},{n:`'${name}'!$D$${H}`,t:short(M[0][0]),f:ref('D',H+1,k.e),v:c.slice(0,n),c:'4472C4'}]}];
+  }
+  const mh=M.map(m=>+m[0].slice(5)+'월'),k=frame(H,yy+'년 부서별 카드사용 합계',[...mh,'합계','비중'],now),V=M.map((m,i)=>k.col(3+i,m[1],m[0])),tc=3+M.length,S=r=>V.reduce((s,v)=>s+v[r],0);
+  for(let r=0;r<rows;r++){const y=H+1+r,b=r===rows-1;put(y,tc,`SUM(C${y}:${L(tc-1)}${y})`,S(r),W,b);put(y,tc+1,`IF($${L(tc)}$${k.tot}=0,0,${L(tc)}${y}/$${L(tc)}$${k.tot})`,S(rows-1)?S(r)/S(rows-1):0,'0.0%',b)}
+  const H2=k.tot+4,d=frame(H2,yy+'년 부서별 전월 대비 증감액',[...mh,short(base[0])+' 금액'],note.replace(now,'').trim()),p=d.col(tc,base[1]);ws.getColumn(tc).width=17;
+  M.forEach((m,i)=>{for(let r=0;r<rows;r++){const y=H+1+r,z=H2+1+r,ok=i||has;put(z,3+i,ok?`${L(3+i)}${y}-${i?L(2+i)+y:L(tc)+z}`:null,ok?V[i][r]-(i?V[i-1][r]:p[r]):'-',D,r===rows-1)}});
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
+  return [{id:ws.id,from:[0,d.tot+1],to:[8,d.tot+Math.max(20,Math.round(n*1.4))],title:yy+'년 부서별 카드사용 합계',cats:`'${name}'!$A$${H+1}:$B$${k.e}`,cat,ser:[{f:ref(L(tc),H+1,k.e),v:T.map((t,j)=>S(j)),c:'4472C4'}]}];
+}
+async function build(months,base){
+  const wb=new ExcelJS.Workbook(),asc=[...months].reverse(),M=[],plain=!Array.isArray(base);
+  if(!plain)for(let k=asc[asc.length-1][0];k>=asc[0][0];k=before(k))M.unshift(asc.find(m=>m[0]===k)||[k,[]]);
+  /* 연간 파일은 달 탭이 많아 요약 탭을 맨 앞에 둔다 */
+  const one=months.length===1,head=one?[]:summary(wb,M,base),info=[...head,...months.map(([m,l])=>sheet(wb,m,l,plain?base:null)),...(one&&!plain?summary(wb,M,base):[])],z=await JSZip.loadAsync(await wb.xlsx.writeBuffer());
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',O='http://schemas.openxmlformats.org/',R=O+'officeDocument/2006/relationships',P=O+'package/2006/relationships';
+  let ct=await z.file('[Content_Types].xml').async('string'),add='';
+  for(let i=0;i<info.length;i++){const q=info[i],k=q.id,n=q.cat.length,sp=`xl/worksheets/sheet${k}.xml`,rp=`xl/worksheets/_rels/sheet${k}.xml.rels`;
+    const x=await z.file(sp).async('string');z.file(sp,x.replace('</worksheet>',`<drawing xmlns:r="${R}" r:id="rIdChart"/></worksheet>`));
+    const rel=`<Relationship Id="rIdChart" Type="${R}/drawing" Target="../drawings/drawing${k}.xml"/></Relationships>`;
+    z.file(rp,z.file(rp)?(await z.file(rp).async('string')).replace('</Relationships>',rel):`${X}<Relationships xmlns="${P}">${rel}`);
+    z.file(`xl/drawings/_rels/drawing${k}.xml.rels`,`${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/chart" Target="../charts/chart${k}.xml"/></Relationships>`);
+    z.file(`xl/drawings/drawing${k}.xml`,`${X}<xdr:wsDr xmlns:xdr="${O}drawingml/2006/spreadsheetDrawing" xmlns:a="${O}drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>266700</xdr:colOff><xdr:row>${q.from[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${q.to[0]}</xdr:col><xdr:colOff>${q.to[0]===3?1609725:0}</xdr:colOff><xdr:row>${q.to[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="차트 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${O}drawingml/2006/chart"><c:chart xmlns:c="${O}drawingml/2006/chart" xmlns:r="${R}" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`);
+    const pt=(j,v)=>`<c:pt idx="${j}"><c:v>${esc(v)}</c:v></c:pt>`,tx='<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"/></a:pPr><a:endParaRPr lang="ko-KR"/></a:p></c:txPr>',ln='<a:ln w="9525"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln>';
+    z.file(`xl/charts/chart${k}.xml`,`${X}<c:chartSpace xmlns:c="${O}drawingml/2006/chart" xmlns:a="${O}drawingml/2006/main" xmlns:r="${R}"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="0"/></a:pPr><a:r><a:rPr lang="ko-KR" sz="1400" b="0"/><a:t>${esc(q.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="bar"/><c:grouping val="clustered"/><c:varyColors val="0"/>${q.ser.map((s,y)=>`<c:ser><c:idx val="${y}"/><c:order val="${y}"/>${s.n?`<c:tx><c:strRef><c:f>${s.n}</c:f><c:strCache><c:ptCount val="1"/>${pt(0,s.t)}</c:strCache></c:strRef></c:tx>`:''}<c:spPr><a:solidFill><a:srgbClr val="${s.c}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/><c:cat><c:multiLvlStrRef><c:f>${q.cats}</c:f><c:multiLvlStrCache><c:ptCount val="${n}"/><c:lvl>${q.cat.map((c,j)=>pt(j,c[1])).join('')}</c:lvl><c:lvl>${q.cat.map((c,j)=>c[0]?pt(j,c[0]):'').join('')}</c:lvl></c:multiLvlStrCache></c:multiLvlStrRef></c:cat><c:val><c:numRef><c:f>${s.f}</c:f><c:numCache><c:formatCode>#,##0_ </c:formatCode><c:ptCount val="${n}"/>${s.v.map((v,j)=>pt(j,v)).join('')}</c:numCache></c:numRef></c:val></c:ser>`).join('')}<c:gapWidth val="${q.ser.length>1?80:182}"/><c:axId val="1001"/><c:axId val="1002"/></c:barChart><c:catAx><c:axId val="1001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr>${ln}</c:spPr>${tx}<c:crossAx val="1002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="1002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:majorGridlines><c:spPr>${ln}</c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0_ " sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${tx}<c:crossAx val="1001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea>${q.ser.length>1?'<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>':''}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>${ln}</c:spPr></c:chartSpace>`);
+    add+=`<Override PartName="/xl/drawings/drawing${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`}
+  z.file('[Content_Types].xml',ct.replace('</Types>',add+'</Types>'));
+  return z.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+async function out(name,get){
+  if(busy)return;if(!window.ExcelJS||!window.JSZip)return say('엑셀 기능을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',1);
+  busy=true;draw();say('엑셀 파일을 만드는 중입니다.');
+  try{const [months,base]=await get();if(!months.length)say('내려받을 내역이 없습니다.',1);else{await dls.save({filename:name,data:await build(months,base)});say(name+' 파일을 내려받았습니다.')}}
+  catch(e){say(e?.code==='auth'||e?.code==='net'?why(e):e?.code==='declined'?'다운로드를 취소했습니다.':e?.code==='host_unavailable'?'이 앱에서는 저장할 수 없습니다. PC 브라우저에서 열어 주세요.':e?.code==='rate_limited'?'이미 열린 다운로드 확인 창이 있습니다. 확인 후 다시 눌러 주세요.':'엑셀을 내려받지 못했습니다. 다시 시도해 주세요.',1)}
+  busy=false;draw();
+}
+$('dm').onclick=()=>out(`법인카드_내역${ym.replace('-','')}.xlsx`,async()=>{const b=before(ym);return [[[ym,orders]],[b,await fetchMonth(b)]]});
+$('dy').onclick=()=>{const y=ym.slice(0,4);out(`법인카드_내역${y}.xlsx`,async()=>{const r=[];for(let m=12;m>0;m--){const k=y+'-'+p2(m),l=await fetchMonth(k);if(l.length)r.push([k,l])}const b=r.length?before(r[r.length-1][0]):'';return [r,b?[b,await fetchMonth(b)]:null]})};
+
+show('orders');opts();blank();
+try{const d=JSON.parse(localStorage.getItem('card-draft')||'null');if(d&&(d.vendor||d.item||d.amt)){for(const k of F)$(k).value=d[k]??'';say('저장하지 않은 입력 내용을 불러왔습니다.')}}catch{}
+/* 파일 내려받기 */
+dls={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);return {status:'saved'}}};
+function gate(msg){token='';try{localStorage.removeItem(TK)}catch{}db=null;$('gate').hidden=false;$('lm').textContent=msg||'';$('lp').value='';setTimeout(()=>($('lu').value?$('lp'):$('lu')).focus(),0)}
+async function start(){
+  $('me').textContent=me;$('gate').hidden=true;
+  try{const j=await api('settings');cfgReady=true;cfgStored=true;const s=j.settings||{};cfg={...cfg,...s,vendors:s.vendors||{}};$('dept').value=cfg.dept;$('card').value=cfg.card;db=true;opts();watch()}
+  catch(e){if(e.code==='setup'){$('gate').hidden=false;$('lf').innerHTML='<h1>설정이 필요합니다</h1><p>config.js에 구글 Apps Script 웹 앱 URL을 넣어 주세요.</p>'}else if(e.code!=='auth'){$('empty').textContent=why(e);db=true}}
+}
+$('lf').onsubmit=async e=>{e.preventDefault();const u=$('lu').value.trim().toLowerCase(),p=$('lp').value;if(!u||!p)return $('lm').textContent='아이디와 비밀번호를 입력해 주세요.';
+  $('lb').disabled=true;$('lb').textContent='확인 중…';$('lm').textContent='';
+  try{const j=await api('login',{user:u,pw:p});token=j.token;me=j.user;try{localStorage.setItem(TK,token);localStorage.setItem(UK,me)}catch{}await start()}
+  catch(x){$('lm').textContent=x.code==='wrong'?'아이디나 비밀번호가 맞지 않습니다.':x.code==='locked'?'5번 틀려서 10분 동안 로그인할 수 없습니다.':why(x)}
+  $('lb').disabled=false;$('lb').textContent='로그인'};
+$('lo').onclick=()=>{api('logout').catch(()=>{});gate('로그아웃했습니다.')};
+$('rf').onclick=()=>{refresh();if(view==='find')loadFind();say('최신 내역을 불러왔습니다.')};
+setInterval(()=>{if(db&&!busy&&!document.hidden&&!editing)refresh(1)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!busy)refresh(1)});
+if(token)start();else{$('lu').value=me;gate()}
+}
+</script></body></html>
