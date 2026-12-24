@@ -35,14 +35,14 @@ button:disabled{opacity:.5;cursor:default}
 #vt{display:flex;gap:4px;margin:16px 0 -1px}
 #vt button{padding:0 18px;border-color:transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--dim)}
 #vt button[aria-selected=true]{background:var(--zone);border-color:var(--line);border-bottom-color:var(--zone);color:var(--ink);font-weight:600}
-@media(max-width:640px){#vt button{padding:0 6px;flex:1 1 auto;font-size:14px;white-space:nowrap}#tabs{flex-direction:column;align-items:stretch}#tl{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:640px){#vt{flex-wrap:wrap}#vt button{padding:0 6px;flex:1 1 40%;font-size:14px;white-space:nowrap;border-radius:8px}#tabs{flex-direction:column;align-items:stretch}#tl{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <header class="top"><div class="in">
 <div class="row"><h1>법인카드 주문 입력</h1>
 <div class="sum num"><small id="cnt"></small><span id="tot"></span></div>
 <div class="dl"><span class="me" id="me"></span><button id="rf" title="다른 사람이 입력한 내용 불러오기">새로고침</button><button id="lo">로그아웃</button><button id="dm" class="go">이 달 엑셀 받기</button><button id="dy">연간 엑셀</button></div></div>
 <nav id="tabs" aria-label="연도와 월 선택"><select id="yl" aria-label="연도"></select><div id="tl"></div></nav>
-<div id="vt" role="tablist" aria-label="보기"><button role="tab" id="v-orders" aria-controls="p-orders">주문 입력·내역</button><button role="tab" id="v-cmp" aria-controls="p-cmp">부서별 합계·전월 비교</button><button role="tab" id="v-find" aria-controls="p-find">부서별 검색</button></div>
+<div id="vt" role="tablist" aria-label="보기"><button role="tab" id="v-orders" aria-controls="p-orders">주문 입력·내역</button><button role="tab" id="v-cmp" aria-controls="p-cmp">부서별 합계·전월 비교</button><button role="tab" id="v-find" aria-controls="p-find">부서별 검색</button><button role="tab" id="v-prod" aria-controls="p-prod">자주 사는 상품</button></div>
 </div></header>
 <style>
 .zone{background:var(--zone);padding-block:22px 24px;border-bottom:1px solid var(--line)}
@@ -102,7 +102,7 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 </main>
 </div>
 <style>
-#vt #v-find[aria-selected=true],#vt #v-cmp[aria-selected=true]{background:var(--bg);border-bottom-color:var(--bg)}
+#vt #v-find[aria-selected=true],#vt #v-prod[aria-selected=true],#vt #v-cmp[aria-selected=true]{background:var(--bg);border-bottom-color:var(--bg)}
 .pan{padding-block:28px 64px}.pan h2{margin-bottom:14px}
 #ct td{vertical-align:middle;font-size:15px}#ct .ar td{font-weight:600;background:var(--zone)}#ct .ar td:first-child{font-size:15px}#ct .ar~tr:not(.ar):not(.tt) td:first-child{padding-left:22px}#ct .tt td{font-weight:600;border-top:2px solid var(--blue);font-size:16px}
 #ct .up{color:var(--bad)}#ct .dn{color:light-dark(#2f6690,#8fc1e6)}#ct .bc{width:32%}
@@ -127,6 +127,27 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 <div class="res"><div><b class="num" id="fs"></b><div class="hint" id="fh" style="margin:2px 0 0"></div></div><button class="go" id="fd">검색 결과 엑셀 받기</button></div>
 <div class="scroll" id="fb"><table><thead><tr><th>주문일자<th>주문업체<th>부서<th>주문 내용 및 옵션<th>구매사유(상세히)<th class="r">금액<th>요청자<th>비고</tr></thead><tbody id="fr"></tbody></table></div>
 </section>
+<style>
+.pt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.pt input,.pt select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:16px}.pt input{flex:1 1 220px}.pt .go{margin-left:auto}
+#pb table{min-width:960px}#pr td{vertical-align:middle}#pr a{color:var(--blue);font-weight:500;text-underline-offset:3px}#pr .op{white-space:nowrap;text-align:right}#pr .op a,#pr .op button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);text-decoration:none;font-size:14px;font-weight:400;margin-left:6px}
+#pr .op a.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}#pr .nl{color:var(--dim);font-size:13px}
+#pd form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}#pd label{margin-top:10px}#pd label.w{grid-column:1/-1}#pd .acts{grid-column:1/-1;margin-top:14px}
+@media(max-width:900px){#pb table{min-width:0}#pb thead{display:none}#pr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 4px;border-top:1px solid var(--line)}#pr td{border:0;padding:0;grid-column:1}#pr td:empty{display:none}#pr td:nth-child(2){font-size:17px}#pr td.num{text-align:left}#pr td.op{grid-column:1/-1;text-align:left;margin-top:8px}#pr .op a,#pr .op button{margin:0 6px 0 0}#pr .dim{color:var(--dim)}}
+@media(max-width:640px){#pd form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="in pan" id="p-prod" role="tabpanel" aria-labelledby="v-prod" hidden><h2>자주 사는 상품</h2>
+<div class="pt"><input id="pq" type="search" placeholder="품목·규격·사용내역 검색" aria-label="상품 검색"><select id="pf" aria-label="구매처"></select><select id="pp" aria-label="사용처"></select><button class="go" id="pa" type="button">상품 추가</button></div>
+<p class="hint" id="ph" style="margin:0 0 10px"></p>
+<div class="scroll" id="pb"><table><thead><tr><th>구매처</th><th>품목</th><th>규격</th><th>사용처</th><th class="r">기본 주문 수량</th><th>사용내역</th><th></th></tr></thead><tbody id="pr"></tbody></table></div>
+<p class="empty" id="pe"></p>
+</section>
+<dialog id="pd" aria-labelledby="pdt"><h2 id="pdt">상품 추가</h2><form id="pfm" novalidate autocomplete="off">
+<label>구매처<input id="p_shop" list="ls" placeholder="쿠팡, 네이버 등"></label><label>품목<input id="p_name"></label>
+<label>규격<input id="p_spec"></label><label>사용처<input id="p_place" list="lpl"></label>
+<label>기본 주문 수량<input id="p_qty" placeholder="예: 400장"></label><label>사용내역<input id="p_use"></label>
+<label class="w">링크 (상품 페이지 주소)<input id="p_url" type="url" inputmode="url" placeholder="https://www.coupang.com/vp/products/..."></label>
+<p class="msg" id="pm" style="grid-column:1/-1"></p>
+<div class="acts"><button class="go" id="ps">저장</button><button type="button" id="pdel" hidden>삭제</button><button type="button" id="px">닫기</button></div></form><datalist id="lpl"></datalist></dialog>
 <style>
 dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#0008}
 dialog label{margin-top:14px}textarea{min-height:230px;line-height:1.6}
@@ -228,9 +249,9 @@ $('m1').onchange=()=>{f1=$('m1').value;if(f2<f1)f2=f1;loadFind()};$('m2').onchan
 document.querySelector('.qk').onclick=e=>{const k=e.target.dataset.r;if(!k)return;const [lo,hi]=range();if(k==='m')f1=f2=ym;else if(k==='a'){f1=lo;f2=hi}else{const y=ym.slice(0,4);f1=y+'-01'<lo?lo:y+'-01';f2=y+'-12'>hi?hi:y+'-12'}loadFind()};
 $('fd').onclick=()=>{const t=[...pick],ok=s=>s.replace(/[^0-9A-Za-z가-힣]/g,''),name=t.length?ok(t[0])+(t.length>1?`외${t.length-1}개부서`:''):'전체부서',q=ok($('fq').value),list=found,many=f1.slice(0,4)!==f2.slice(0,4);
   out(`법인카드_내역_${name}${q?'_'+q:''}_${f1.replace('-','')}${f1===f2?'':'-'+f2.replace('-','')}.xlsx`,async()=>[[['검색 내역',list]],{many}])};
-function show(v){view=v;$('msg2').hidden=true;for(const k of ['orders','cmp','find']){$('p-'+k).hidden=k!==v;const b=$('v-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}if(v==='find')openFind()}
+function show(v){view=v;$('msg2').hidden=true;for(const k of ['orders','cmp','find','prod']){$('p-'+k).hidden=k!==v;const b=$('v-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}if(v==='find')openFind();if(v==='prod')loadProd()}
 $('vt').onclick=e=>{if(e.target.id)show(e.target.id.slice(2))};
-$('vt').onkeydown=e=>{const a=['orders','cmp','find'],d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=a[(a.indexOf(view)+d)%3];show(n);$('v-'+n).focus()}};
+$('vt').onkeydown=e=>{const a=['orders','cmp','find','prod'],d={ArrowRight:1,ArrowLeft:3}[e.key];if(d){const n=a[(a.indexOf(view)+d)%4];show(n);$('v-'+n).focus()}};
 /* 주문사이트·부서 정렬. 같은 값끼리는 최근 날짜순, 빈 값은 늘 맨 뒤 */
 let by='',dir=1;
 function arrange(l){
@@ -240,6 +261,35 @@ function arrange(l){
 }
 $('hr').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(by!==s){by=s;dir=1}else if(dir>0)dir=-1;else{by='';dir=1}draw()};
 $('ss').onchange=e=>{const v=e.target.value;by=v.slice(0,4);dir=+v.slice(4)||1;draw()};
+/* 자주 사는 상품 */
+let prods=null,pedit=null;const PF=['shop','name','spec','place','qty','use','url'],okUrl=u=>/^https?:\/\//i.test(u||'');
+async function loadProd(){if(!db)return;try{prods=(await api('products')).rows;drawProd()}catch(e){$('pe').hidden=false;$('pe').textContent=why(e)}}
+function drawProd(){
+  if(!prods){$('pb').hidden=true;$('pe').hidden=false;$('pe').textContent='상품 목록을 불러오는 중입니다.';return}
+  const sel=(id,k,all)=>{const v=$(id).value,a=[...new Set(prods.map(p=>p[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'));$(id).innerHTML=`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=a.includes(v)?v:''};
+  sel('pf','shop','모든 구매처');sel('pp','place','모든 사용처');$('lpl').innerHTML=[...new Set(prods.map(p=>p.place).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  const q=$('pq').value.trim().toLowerCase(),f=$('pf').value,pl=$('pp').value;
+  const l=prods.filter(p=>(!f||p.shop===f)&&(!pl||p.place===pl)&&(!q||[p.name,p.spec,p.use,p.place,p.shop].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.at||0)-(b.at||0));
+  $('ph').textContent=prods.length?`${l.length}개 상품 · 상품 이름이나 열기를 누르면 새 탭으로 열립니다.`:'';
+  $('pb').hidden=!l.length;$('pe').hidden=!!l.length;$('pe').textContent=prods.length?'조건에 맞는 상품이 없습니다.':'아직 등록된 상품이 없습니다. 상품 추가를 눌러 자주 사는 상품과 링크를 넣어 주세요.';
+  const a=(p,t,c)=>okUrl(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"${c?` class="${c}"`:''}>${t}</a>`:'';
+  $('pr').innerHTML=l.map(p=>`<tr data-id="${esc(p.id)}"><td class="dim">${esc(p.shop)}</td><td>${a(p,esc(p.name))||esc(p.name)+' <span class="nl">링크 없음</span>'}</td><td class="dim">${esc(p.spec)}</td><td class="dim">${esc(p.place)}</td><td class="num">${esc(p.qty)}</td><td class="dim">${esc(p.use)}</td><td class="op">${a(p,'열기 ↗','on')}<button type="button" data-e="1">수정</button></td></tr>`).join('');
+}
+function openP(p){pedit=p?.id||null;$('pdt').textContent=p?'상품 수정':'상품 추가';$('pdel').hidden=!p;for(const k of PF)$('p_'+k).value=p?.[k]||'';$('pm').textContent='';$('pm').className='msg';$('pd').showModal();$('p_'+(p?'name':'shop')).focus()}
+$('pa').onclick=()=>openP(null);$('px').onclick=()=>$('pd').close();
+$('pr').onclick=e=>{if(!e.target.dataset.e)return;const id=e.target.closest('tr').dataset.id;openP(prods.find(p=>p.id===id))};
+$('pq').oninput=$('pf').onchange=$('pp').onchange=drawProd;
+const pmsg=(t,b)=>{$('pm').textContent=t;$('pm').className='msg'+(b?' err':'')};
+$('pfm').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=Object.fromEntries(PF.map(k=>[k,$('p_'+k).value.trim()]));
+  if(!v.name){pmsg('품목을 입력해 주세요.',1);return $('p_name').focus()}
+  if(v.url&&!okUrl(v.url))v.url='https://'+v.url;
+  if(v.url&&!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(v.url)){pmsg('링크 주소를 확인해 주세요. 상품 페이지 주소창의 주소를 그대로 붙여넣으면 됩니다.',1);return $('p_url').focus()}
+  const old=prods.find(p=>p.id===pedit);busy=true;$('ps').disabled=true;$('ps').textContent='저장 중…';
+  try{await api('saveProduct',{row:{...v,id:pedit||'',at:old?.at||0}});$('pd').close();say('');await loadProd()}catch(x){pmsg(why(x),1)}
+  busy=false;$('ps').disabled=false;$('ps').textContent='저장'};
+$('pdel').onclick=async()=>{const p=prods.find(x=>x.id===pedit);if(!p||busy)return;if($('pdel').dataset.sure!==pedit){$('pdel').dataset.sure=pedit;$('pdel').textContent='한 번 더 누르면 삭제';return}
+  busy=true;try{await api('delProduct',{id:p.id});$('pd').close();await loadProd()}catch(x){pmsg(why(x),1)}busy=false;$('pdel').dataset.sure='';$('pdel').textContent='삭제'};
+$('pd').addEventListener('close',()=>{$('pdel').dataset.sure='';$('pdel').textContent='삭제'});
 function draw(){tabs();if(view==='find')$('fd').disabled=!found.length||!dls||busy;
   const [y,m]=ym.split('-');$('dy').textContent=y+'년 전체';
   const sum=orders.reduce((s,o)=>s+o.amt,0);$('cnt').textContent=`${y}년 ${+m}월`+(loaded?' '+orders.length+'건':'');$('tot').textContent=loaded?won(sum)+'원':'';
@@ -425,7 +475,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();const u=$('lu').value.trim().toLow
   catch(x){$('lm').textContent=x.code==='wrong'?'아이디나 비밀번호가 맞지 않습니다.':x.code==='locked'?'5번 틀려서 10분 동안 로그인할 수 없습니다.':why(x)}
   $('lb').disabled=false;$('lb').textContent='로그인'};
 $('lo').onclick=()=>{api('logout').catch(()=>{});gate('로그아웃했습니다.')};
-$('rf').onclick=()=>{refresh();if(view==='find')loadFind();say('최신 내역을 불러왔습니다.')};
+$('rf').onclick=()=>{refresh();if(view==='find')loadFind();if(view==='prod')loadProd();say('최신 내역을 불러왔습니다.')};
 setInterval(()=>{if(db&&!busy&&!document.hidden&&!editing)refresh(1)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!busy)refresh(1)});
 if(token)start();else{$('lu').value=me;gate()}
