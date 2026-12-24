@@ -130,7 +130,7 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 <style>
 .pt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.pt input,.pt select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:16px}.pt input{flex:1 1 220px}.pt .go{margin-left:auto}
 #pb table{min-width:960px}#pr td{vertical-align:middle}#pr a{color:var(--blue);font-weight:500;text-underline-offset:3px}#pr .op{white-space:nowrap;text-align:right}#pr .op a,#pr .op button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);text-decoration:none;font-size:14px;font-weight:400;margin-left:6px}
-#pr .op a.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}#pr .nl{color:var(--dim);font-size:13px}
+#pr .op a.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}#pr .nl{color:var(--dim);font-size:13px}#pr .mm{margin-top:4px;padding:4px 8px;border-left:3px solid var(--blue);background:var(--zone);color:var(--ink);font-size:13px;white-space:pre-wrap;max-width:320px}
 #pd form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}#pd label{margin-top:10px}#pd label.w{grid-column:1/-1}#pd .acts{grid-column:1/-1;margin-top:14px}
 @media(max-width:900px){#pb table{min-width:0}#pb thead{display:none}#pr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 4px;border-top:1px solid var(--line)}#pr td{border:0;padding:0;grid-column:1}#pr td:empty{display:none}#pr td:nth-child(2){font-size:17px}#pr td.num{text-align:left}#pr td.op{grid-column:1/-1;text-align:left;margin-top:8px}#pr .op a,#pr .op button{margin:0 6px 0 0}#pr .dim{color:var(--dim)}}
 @media(max-width:640px){#pd form{grid-template-columns:minmax(0,1fr)}}
@@ -146,6 +146,8 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 <label>규격<input id="p_spec"></label><label>사용처<input id="p_place" list="lpl"></label>
 <label>기본 주문 수량<input id="p_qty" placeholder="예: 400장"></label><label>사용내역<input id="p_use"></label>
 <label class="w">링크 (상품 페이지 주소)<input id="p_url" type="url" inputmode="url" placeholder="https://www.coupang.com/vp/products/..."></label>
+<label class="w">메모 (로그인 필요 여부, 주문 방법 등)<textarea id="p_memo" rows="3" style="min-height:80px" placeholder="예: 회사 쿠팡 계정으로 로그인 후 주문 / 사업자 회원가 적용"></textarea></label>
+<p class="hint" style="grid-column:1/-1;margin:2px 0 0">메모는 로그인한 모든 사람이 봅니다. 비밀번호는 적지 마세요.</p>
 <p class="msg" id="pm" style="grid-column:1/-1"></p>
 <div class="acts"><button class="go" id="ps">저장</button><button type="button" id="pdel" hidden>삭제</button><button type="button" id="px">닫기</button></div></form><datalist id="lpl"></datalist></dialog>
 <style>
@@ -190,7 +192,7 @@ const grouped=list=>{const t=teams(),known=new Set(t.map(x=>x[1]));for(const o o
 const odd=o=>!o.date||(orders.some(x=>x.team)&&!teams().some(t=>t[1]===o.team));
 const sorted=l=>[...l].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0));
 const say=(t,e)=>{for(const i of ['msg','msg2']){$(i).textContent=t;$(i).className='msg'+(e?' err':'')}$('msg2').hidden=!t||view==='orders'};
-const why=e=>e?.code==='auth'?'로그인이 끝났습니다. 다시 로그인해 주세요.':e?.code==='net'?'서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.':({invalid_argument:'저장 권한이 없거나 값이 올바르지 않습니다.',quota_exceeded:'저장 공간이 가득 찼습니다.',resource_exhausted:'요청이 많습니다. 잠시 후 다시 눌러 주세요.'})[e?.code]||'저장소에 연결하지 못했습니다. 다시 시도해 주세요.';
+const why=e=>e?.code==='old'||e?.code==='bad'&&!e.message?'서버 코드가 예전 버전입니다. Apps Script에 새 Code.gs를 붙여넣고 [배포 > 배포 관리 > 새 버전]으로 다시 배포해 주세요.':e?.code==='timeout'?'서버 응답이 너무 늦습니다. 잠시 후 다시 눌러 주세요.':e?.code==='server'||e?.code==='bad'?'서버 오류: '+(e.message||e.code):e?.code==='auth'?'로그인이 끝났습니다. 다시 로그인해 주세요.':e?.code==='net'?'서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.':({invalid_argument:'저장 권한이 없거나 값이 올바르지 않습니다.',quota_exceeded:'저장 공간이 가득 찼습니다.',resource_exhausted:'요청이 많습니다. 잠시 후 다시 눌러 주세요.'})[e?.code]||'저장소에 연결하지 못했습니다. 다시 시도해 주세요.';
 
 function opts(){
   const v=$('team').value,f=$('tf').value,t=teams().map(x=>x[1]);
@@ -262,33 +264,34 @@ function arrange(l){
 $('hr').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(by!==s){by=s;dir=1}else if(dir>0)dir=-1;else{by='';dir=1}draw()};
 $('ss').onchange=e=>{const v=e.target.value;by=v.slice(0,4);dir=+v.slice(4)||1;draw()};
 /* 자주 사는 상품 */
-let prods=null,pedit=null;const PF=['shop','name','spec','place','qty','use','url'],okUrl=u=>/^https?:\/\//i.test(u||'');
-async function loadProd(){if(!db)return;try{prods=(await api('products')).rows;drawProd()}catch(e){$('pe').hidden=false;$('pe').textContent=why(e)}}
+let prods=null,pedit=null;const PF=['shop','name','spec','place','qty','use','url','memo'],okUrl=u=>/^https?:\/\//i.test(u||'');
+async function loadProd(){if(!db)return;try{prods=(await api('products')).rows;drawProd()}catch(e){$('pb').hidden=true;$('pe').hidden=false;$('pe').textContent=why(e)}}
 function drawProd(){
   if(!prods){$('pb').hidden=true;$('pe').hidden=false;$('pe').textContent='상품 목록을 불러오는 중입니다.';return}
   const sel=(id,k,all)=>{const v=$(id).value,a=[...new Set(prods.map(p=>p[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'));$(id).innerHTML=`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=a.includes(v)?v:''};
   sel('pf','shop','모든 구매처');sel('pp','place','모든 사용처');$('lpl').innerHTML=[...new Set(prods.map(p=>p.place).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   const q=$('pq').value.trim().toLowerCase(),f=$('pf').value,pl=$('pp').value;
-  const l=prods.filter(p=>(!f||p.shop===f)&&(!pl||p.place===pl)&&(!q||[p.name,p.spec,p.use,p.place,p.shop].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.at||0)-(b.at||0));
+  const l=prods.filter(p=>(!f||p.shop===f)&&(!pl||p.place===pl)&&(!q||[p.name,p.spec,p.use,p.place,p.shop,p.memo].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.at||0)-(b.at||0));
   $('ph').textContent=prods.length?`${l.length}개 상품 · 상품 이름이나 열기를 누르면 새 탭으로 열립니다.`:'';
   $('pb').hidden=!l.length;$('pe').hidden=!!l.length;$('pe').textContent=prods.length?'조건에 맞는 상품이 없습니다.':'아직 등록된 상품이 없습니다. 상품 추가를 눌러 자주 사는 상품과 링크를 넣어 주세요.';
   const a=(p,t,c)=>okUrl(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"${c?` class="${c}"`:''}>${t}</a>`:'';
-  $('pr').innerHTML=l.map(p=>`<tr data-id="${esc(p.id)}"><td class="dim">${esc(p.shop)}</td><td>${a(p,esc(p.name))||esc(p.name)+' <span class="nl">링크 없음</span>'}</td><td class="dim">${esc(p.spec)}</td><td class="dim">${esc(p.place)}</td><td class="num">${esc(p.qty)}</td><td class="dim">${esc(p.use)}</td><td class="op">${a(p,'열기 ↗','on')}<button type="button" data-e="1">수정</button></td></tr>`).join('');
+  $('pr').innerHTML=l.map(p=>`<tr data-id="${esc(p.id)}"><td class="dim">${esc(p.shop)}</td><td>${a(p,esc(p.name))||esc(p.name)+' <span class="nl">링크 없음</span>'}${p.memo?`<div class="mm">${esc(p.memo)}</div>`:''}</td><td class="dim">${esc(p.spec)}</td><td class="dim">${esc(p.place)}</td><td class="num">${esc(p.qty)}</td><td class="dim">${esc(p.use)}</td><td class="op">${a(p,'열기 ↗','on')}<button type="button" data-e="1">수정</button></td></tr>`).join('');
 }
-function openP(p){pedit=p?.id||null;$('pdt').textContent=p?'상품 수정':'상품 추가';$('pdel').hidden=!p;for(const k of PF)$('p_'+k).value=p?.[k]||'';$('pm').textContent='';$('pm').className='msg';$('pd').showModal();$('p_'+(p?'name':'shop')).focus()}
+function openP(p){if(!prods)return say(''),($('pe').hidden=false);pedit=p?.id||null;$('pdt').textContent=p?'상품 수정':'상품 추가';$('pdel').hidden=!p;for(const k of PF)$('p_'+k).value=p?.[k]||'';$('pm').textContent='';$('pm').className='msg';$('pd').showModal();$('p_'+(p?'name':'shop')).focus()}
 $('pa').onclick=()=>openP(null);$('px').onclick=()=>$('pd').close();
 $('pr').onclick=e=>{if(!e.target.dataset.e)return;const id=e.target.closest('tr').dataset.id;openP(prods.find(p=>p.id===id))};
 $('pq').oninput=$('pf').onchange=$('pp').onchange=drawProd;
 const pmsg=(t,b)=>{$('pm').textContent=t;$('pm').className='msg'+(b?' err':'')};
-$('pfm').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=Object.fromEntries(PF.map(k=>[k,$('p_'+k).value.trim()]));
+let pbusy=false;
+$('pfm').onsubmit=async e=>{e.preventDefault();if(pbusy)return;const v=Object.fromEntries(PF.map(k=>[k,$('p_'+k).value.trim()]));
   if(!v.name){pmsg('품목을 입력해 주세요.',1);return $('p_name').focus()}
   if(v.url&&!okUrl(v.url))v.url='https://'+v.url;
   if(v.url&&!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(v.url)){pmsg('링크 주소를 확인해 주세요. 상품 페이지 주소창의 주소를 그대로 붙여넣으면 됩니다.',1);return $('p_url').focus()}
-  const old=prods.find(p=>p.id===pedit);busy=true;$('ps').disabled=true;$('ps').textContent='저장 중…';
+  const old=(prods||[]).find(p=>p.id===pedit);pbusy=true;$('ps').disabled=true;$('ps').textContent='저장 중…';pmsg('저장 중입니다…');
   try{await api('saveProduct',{row:{...v,id:pedit||'',at:old?.at||0}});$('pd').close();say('');await loadProd()}catch(x){pmsg(why(x),1)}
-  busy=false;$('ps').disabled=false;$('ps').textContent='저장'};
-$('pdel').onclick=async()=>{const p=prods.find(x=>x.id===pedit);if(!p||busy)return;if($('pdel').dataset.sure!==pedit){$('pdel').dataset.sure=pedit;$('pdel').textContent='한 번 더 누르면 삭제';return}
-  busy=true;try{await api('delProduct',{id:p.id});$('pd').close();await loadProd()}catch(x){pmsg(why(x),1)}busy=false;$('pdel').dataset.sure='';$('pdel').textContent='삭제'};
+  pbusy=false;$('ps').disabled=false;$('ps').textContent='저장'};
+$('pdel').onclick=async()=>{const p=prods.find(x=>x.id===pedit);if(!p||pbusy)return;if($('pdel').dataset.sure!==pedit){$('pdel').dataset.sure=pedit;$('pdel').textContent='한 번 더 누르면 삭제';return}
+  pbusy=true;try{await api('delProduct',{id:p.id});$('pd').close();await loadProd()}catch(x){pmsg(why(x),1)}pbusy=false;$('pdel').dataset.sure='';$('pdel').textContent='삭제'};
 $('pd').addEventListener('close',()=>{$('pdel').dataset.sure='';$('pdel').textContent='삭제'});
 function draw(){tabs();if(view==='find')$('fd').disabled=!found.length||!dls||busy;
   const [y,m]=ym.split('-');$('dy').textContent=y+'년 전체';
@@ -306,7 +309,8 @@ drawCmp();
 const TK='card-token',UK='card-user';let token='',me='';try{token=localStorage.getItem(TK)||'';me=localStorage.getItem(UK)||''}catch{}
 async function api(action,data){
   if(!window.API_URL)throw {code:'setup'};
-  let res;try{res=await fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...data})})}catch(x){throw {code:'net'}}
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+  let res;try{res=await fetch(window.API_URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...data})})}catch(x){throw {code:ac.signal.aborted?'timeout':'net'}}finally{clearTimeout(tm)}
   let j;try{j=await res.json()}catch(x){throw {code:'net'}}
   if(!j.ok){if(j.error==='auth')gate('로그인이 끝났습니다. 다시 로그인해 주세요.');throw {code:j.error,message:j.msg}}
   return j;
@@ -359,7 +363,7 @@ $('f').onsubmit=async e=>{
   for(const k of ['date','vendor','item','amt','by','team'])if(!v[k]&&!(old&&!old[k]))bad.push(k);
   v.amt=parseAmt(v.amt);if(isNaN(v.amt)&&!bad.includes('amt'))bad.push('amt');
   v.qty=Number(String(v.qty||1).replace(/,/g,''));if(!(v.qty>0))bad.push('qty');
-  document.querySelectorAll('form label').forEach(l=>l.classList.toggle('bad',bad.includes(l.querySelector('input,select').id)));
+  document.querySelectorAll('#f label').forEach(l=>l.classList.toggle('bad',bad.includes(l.querySelector('input,select,textarea')?.id)));
   if(bad.length){say('표시된 칸을 확인해 주세요. 금액은 숫자만 입력합니다.',1);$(bad[0]).focus();return}
   const o={...v,ym:old&&old.date===v.date?old.ym:v.date.slice(0,7),at:old?.at||Date.now()};
   busy=true;const lab=$('save').textContent;$('save').disabled=true;$('save').textContent='저장 중…';$('save').setAttribute('aria-busy','true');say('저장 중입니다…');
