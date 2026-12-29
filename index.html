@@ -42,7 +42,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="sum num"><small id="cnt"></small><span id="tot"></span></div>
 <div class="dl"><span class="me" id="me"></span><button id="rf" title="다른 사람이 입력한 내용 불러오기">새로고침</button><button id="lo">로그아웃</button><button id="dm" class="go">이 달 엑셀 받기</button><button id="dy">연간 엑셀</button></div></div>
 <nav id="tabs" aria-label="연도와 월 선택"><select id="yl" aria-label="연도"></select><select id="cs" aria-label="카드" hidden></select><div id="tl"></div></nav>
-<div id="vt" role="tablist" aria-label="보기"><button role="tab" id="v-orders" aria-controls="p-orders">주문 입력·내역</button><button role="tab" id="v-cmp" aria-controls="p-cmp">부서별 합계·전월 비교</button><button role="tab" id="v-find" aria-controls="p-find">부서별 검색</button><button role="tab" id="v-prod" aria-controls="p-prod">자주 사는 상품</button></div>
+<div id="vt" role="tablist" aria-label="보기"><button role="tab" id="v-orders" aria-controls="p-orders">주문 입력·내역</button><button role="tab" id="v-cmp" aria-controls="p-cmp">부서별 합계·전월 비교</button><button role="tab" id="v-find" aria-controls="p-find">부서·카드별 검색</button><button role="tab" id="v-prod" aria-controls="p-prod">자주 사는 상품</button></div>
 </div></header>
 <style>
 .zone{background:var(--zone);padding-block:22px 24px;border-bottom:1px solid var(--line)}
@@ -121,18 +121,18 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 @media(max-width:760px){#ct .bc{display:none}}
 @media(max-width:640px){#ct .sh{display:none}#ct td,#ct .ar td:first-child,#ct .tt td{font-size:13px;padding:9px 3px}#ct th{font-size:13px;padding:8px 3px}#ct .ar~tr:not(.ar):not(.tt) td:first-child{padding-left:8px}}
 #ct td button{color:inherit;text-decoration-color:var(--line);white-space:normal;text-align:left}
-.ff{display:grid;grid-template-columns:repeat(2,minmax(0,150px)) minmax(0,1fr) auto;gap:12px 14px;align-items:end;margin-bottom:14px}.ff .qk{display:flex;gap:6px}.ff label.w{grid-column:auto}
+.ff{display:grid;grid-template-columns:repeat(2,minmax(0,150px)) minmax(0,1fr) auto;gap:12px 14px;align-items:end;margin-bottom:14px}.ff.c{grid-template-columns:repeat(3,minmax(0,150px)) minmax(0,1fr) auto}.ff .qk{display:flex;gap:6px}.ff label.w{grid-column:auto}
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}#chips button{padding:0 14px;border-radius:22px;font-size:15px}#chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#131813);font-weight:600}#chips small{opacity:.75;margin-left:5px;font-size:13px}
 .res{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0}.res b{font-size:20px;font-weight:600}
 #fb table{min-width:980px}#fr td:nth-child(3){min-width:7em}
 @media(max-width:900px){#fb table{min-width:0}#fb thead{display:none}#fr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 4px;border-top:1px solid var(--line)}#fr td{border:0;padding:0;grid-column:1/-1;order:5}#fr td:empty{display:none}#fr td:nth-child(1){grid-column:1;order:1;text-align:left}#fr td:nth-child(6){grid-column:2;order:2;font-size:17px;font-weight:600}#fr td:nth-child(2){grid-column:1;order:3}#fr td:nth-child(7){grid-column:2;order:4;text-align:right}#fr .dim{color:var(--dim)}}
-@media(max-width:640px){.ff{grid-template-columns:repeat(2,minmax(0,1fr))}.ff label.w,.ff .qk{grid-column:1/-1}.ff .qk button{flex:1;padding:0 6px}}
+@media(max-width:640px){.ff,.ff.c{grid-template-columns:repeat(2,minmax(0,1fr))}.ff label.w,.ff .qk{grid-column:1/-1}.ff .qk button{flex:1;padding:0 6px}}
 </style>
 <p class="msg in" id="msg2" role="status" style="margin-top:14px" hidden></p>
 
 <section class="in pan" id="p-cmp" role="tabpanel" aria-labelledby="v-cmp" hidden><h2 id="ch"></h2><p class="cn" id="cn"></p><div class="scroll" id="cb" style="border:0"><table id="ct"><thead><tr><th>부서</th><th class="r" id="c1"></th><th class="r" id="c2"></th><th class="r sh">비중</th><th class="r">증감액</th><th class="r">증감률</th><th class="bc" id="c3"></th></tr></thead><tbody id="cr"></tbody></table></div></section>
-<section class="in pan" id="p-find" role="tabpanel" aria-labelledby="v-find" hidden><h2>부서별 검색</h2>
-<div class="ff"><label>시작 월<select id="m1"></select></label><label>끝 월<select id="m2"></select></label><label class="w">검색어 (업체·내용·요청자 등, 비워도 됩니다)<input id="fq" type="search"></label><div class="qk"><button type="button" data-r="m">이 달</button><button type="button" data-r="y">올해</button><button type="button" data-r="a">전체 기간</button></div></div>
+<section class="in pan" id="p-find" role="tabpanel" aria-labelledby="v-find" hidden><h2>부서·카드별 검색</h2>
+<div class="ff"><label id="fcl" hidden>카드<select id="fc"></select></label><label>시작 월<select id="m1"></select></label><label>끝 월<select id="m2"></select></label><label class="w">검색어 (업체·내용·요청자 등, 비워도 됩니다)<input id="fq" type="search"></label><div class="qk"><button type="button" data-r="m">이 달</button><button type="button" data-r="y">올해</button><button type="button" data-r="a">전체 기간</button></div></div>
 <div id="chips" role="group" aria-label="부서 선택 (여러 부서 선택 가능)"></div>
 <div class="res"><div><b class="num" id="fs"></b><div class="hint" id="fh" style="margin:2px 0 0"></div></div><div class="dl"><button id="fz" hidden>첨부 모아 받기</button><button class="go" id="fd">검색 결과 엑셀 받기</button></div></div>
 <div class="scroll" id="fb"><table><thead><tr><th>주문일자<th>주문업체<th>부서<th>주문 내용 및 옵션<th>구매사유(상세히)<th class="r">금액<th>요청자<th>카드<th>비고</tr></thead><tbody id="fr"></tbody></table></div>
@@ -255,7 +255,7 @@ function drawFind(){
   $('chips').innerHTML=`<button type="button" aria-pressed="${!pick.size}" data-t="">모든 부서</button>`+names.map(n=>`<button type="button" aria-pressed="${pick.has(n)}" data-t="${esc(n)}">${esc(n)}<small>${cnt.get(n)||0}</small></button>`).join('');
   $('fs').textContent=pool?`${won(found.length)}건, ${won(total(found))}원`:'불러오는 중입니다.';
   const span=f1===f2?short(f1):short(f1)+' ~ '+short(f2),max=300;$('fh').textContent=pool?span+(found.length>max?` · 화면에는 최근 ${max}건만 보이고, 엑셀에는 모두 들어갑니다.`:''):'';
-  $('fd').disabled=!found.length||!dls||busy;$('fb').hidden=!found.length;{const n=found.reduce((s,o)=>s+nf(o),0);$('fz').hidden=!n;$('fz').textContent=`첨부 ${n}개 모아 받기`}
+  $('fd').disabled=!found.length||!dls||busy;$('fb').hidden=!found.length;{const n=found.reduce((s,o)=>s+nf(o),0);$('fz').hidden=false;$('fz').disabled=busy||!n;$('fz').textContent=n?`첨부 ${n}개 모아 받기`:'첨부 파일 없음'}
   $('fr').innerHTML=found.slice(-max).reverse().map(o=>`<tr><td class="num">${o.date?esc((f1.slice(0,4)===f2.slice(0,4)?'':o.date.slice(0,4)+'년 ')+ +o.date.slice(5,7)+'월 '+ +o.date.slice(8)+'일'):'날짜 없음'}</td><td>${esc(o.vendor)}</td><td class="dim">${esc(o.team)}</td><td>${esc(o.item)}</td><td class="dim">${esc(o.reason)}</td><td class="num">${won(o.amt)}</td><td class="dim">${esc(o.by)}</td><td class="dim num">${esc(o.card)}</td><td class="dim">${esc(o.note)}</td></tr>`).join('');
 }
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(!t)pick.clear();else pick.has(t)?pick.delete(t):pick.add(t);drawFind();[...$('chips').children].find(x=>x.dataset.t===t)?.focus()};
@@ -370,7 +370,7 @@ function draw(){tabs();if(view==='find')$('fd').disabled=!found.length||!dls||bu
   const l=arrange(sorted(orders).reverse().sort((a,b)=>!!a.date-!!b.date)).filter(o=>(!t||(t==='?'?odd(o):o.team===t))&&(!q||[o.vendor,o.item,o.reason,o.by,o.site,o.note].join(' ').toLowerCase().includes(q)));
   $('lt').textContent=(q||t)?`주문 내역 ${l.length}건, ${won(l.reduce((s,o)=>s+o.amt,0))}원`:'주문 내역';
   $('rows').innerHTML=l.map(o=>`<tr data-id="${esc(o.id)}" class="${o.id===editing?'on':''}"><td><button type="button"${o.date?'':' style="color:var(--bad);font-weight:600"'}>${o.date?`${+o.date.slice(5,7)}월 ${+o.date.slice(8)}일`:'날짜 없음'}</button></td><td>${esc(o.vendor)}</td><td class="m0">${esc(o.site)}</td><td class="full">${esc(o.item)}${nf(o)?`<span class="fc">첨부 ${nf(o)}</span>`:''}</td><td class="num m0">${esc(o.qty)}</td><td class="dim">${esc(o.team)}</td><td class="full dim">${esc(o.reason)}</td><td class="num amt">${won(o.amt)}</td><td class="m0">${esc(o.dept)}</td><td class="dim">${esc(o.by)}</td><td class="m0 num">${esc(o.card)}</td><td class="full dim">${esc(o.note)}</td></tr>`).join('');
-  const za=l.reduce((s,o)=>s+nf(o),0);$('zm').hidden=!za;$('zm').textContent=`첨부 ${za}개 모아 받기`;$('zm').disabled=busy;
+  const za=l.reduce((s,o)=>s+nf(o),0);$('zm').hidden=false;$('zm').textContent=za?`첨부 ${za}개 모아 받기`:'첨부 파일 없음';$('zm').disabled=busy||!za;
   $('tb').hidden=!l.length;$('empty').hidden=!!l.length;
   if(loaded)$('empty').textContent=orders.length?'조건에 맞는 내역이 없습니다.':'이 달에는 아직 입력된 주문이 없습니다. 위에서 첫 주문을 입력해 주세요.';
 drawCmp();
@@ -389,7 +389,7 @@ async function api(action,data){
 let admin=false,myCards=[],myDept='',cardSel='';const seenCards=new Set();
 const byCard=l=>{for(const o of l)if(o.card)seenCards.add(String(o.card));return admin&&cardSel?l.filter(o=>String(o.card)===cardSel):l};
 const defCard=()=>admin?(cardSel||cfg.card):(myCards[0]||''),defDept=()=>myDept||cfg.dept;
-function cardOpts(){if(!admin)return;const a=[...new Set([...Object.values(cfg.accounts||{}).flatMap(x=>String(x.cards||'').split(/[,\s]+/)),cfg.card,...seenCards].filter(Boolean))].sort();$('cs').innerHTML='<option value="">모든 카드</option>'+a.map(c=>`<option value="${esc(c)}">카드 ${esc(c)}</option>`).join('');$('cs').value=cardSel}
+function cardOpts(){if(!admin)return;const a=[...new Set([...Object.values(cfg.accounts||{}).flatMap(x=>String(x.cards||'').split(/[,\s]+/)),cfg.card,...seenCards].filter(Boolean))].sort();const o='<option value="">모든 카드</option>'+a.map(c=>`<option value="${esc(c)}">카드 ${esc(c)}</option>`).join('');$('cs').innerHTML=$('fc').innerHTML=o;$('cs').value=$('fc').value=cardSel}
 const accText=()=>Object.entries(cfg.accounts||{}).map(([u,x])=>`${u} / ${x.cards||''} / ${x.dept||''}`).join('\n');
 const clean=r=>({...r,team:teamOf(r.team),amt:Number(r.amt)||0,date:String(r.date||''),ym:String(r.ym||'')});
 async function fetchMonth(k){return byCard((await api('month',{ym:k})).rows.map(clean))}
@@ -551,7 +551,7 @@ function gate(msg){token='';try{localStorage.removeItem(TK)}catch{}db=null;$('ga
 async function start(){
   $('me').textContent=me;$('gate').hidden=true;
   try{const j=await api('settings');cfgReady=true;cfgStored=true;const s=j.settings||{};cfg={...cfg,...s,vendors:s.vendors||{}};
-    admin=!!j.admin;myCards=j.cards||[];myDept=j.dept||'';$('cs').hidden=!admin;$('set').hidden=!admin;
+    admin=!!j.admin;myCards=j.cards||[];myDept=j.dept||'';$('cs').hidden=!admin;$('fcl').hidden=!admin;document.querySelector('.ff').classList.toggle('c',admin);$('set').hidden=!admin;
     $('card').readOnly=!admin&&myCards.length<2;$('card').title=admin?'':'이 아이디에 정해진 카드입니다';
     $('me').textContent=me+(admin?' · 전체 카드':myCards.length?' · 카드 '+myCards.join(', '):'');
     if(!admin&&!myCards.length){$('empty').textContent='이 아이디에 카드가 등록되지 않았습니다. 관리팀에 카드 뒷번호 등록을 요청해 주세요.';db=true;return}
@@ -563,7 +563,8 @@ $('lf').onsubmit=async e=>{e.preventDefault();const u=$('lu').value.trim().toLow
   try{const j=await api('login',{user:u,pw:p});token=j.token;me=j.user;try{localStorage.setItem(TK,token);localStorage.setItem(UK,me)}catch{}await start()}
   catch(x){$('lm').textContent=x.code==='wrong'?'아이디나 비밀번호가 맞지 않습니다.':x.code==='locked'?'5번 틀려서 10분 동안 로그인할 수 없습니다.':why(x)}
   $('lb').disabled=false;$('lb').textContent='로그인'};
-$('cs').onchange=()=>{cardSel=$('cs').value;if(!editing)$('card').value=defCard();watch();if(view==='find')loadFind()};
+$('fc').onchange=()=>{$('cs').value=$('fc').value;$('cs').onchange()};
+$('cs').onchange=()=>{cardSel=$('cs').value;$('fc').value=cardSel;if(!editing)$('card').value=defCard();watch();if(view==='find')loadFind()};
 $('lo').onclick=()=>{admin=false;myCards=[];cardSel='';seenCards.clear();api('logout').catch(()=>{});gate('로그아웃했습니다.')};
 $('rf').onclick=()=>{refresh();if(view==='find')loadFind();if(view==='prod')loadProd();say('최신 내역을 불러왔습니다.')};
 setInterval(()=>{if(db&&!busy&&!document.hidden&&!editing)refresh(1)},60000);
