@@ -161,14 +161,15 @@ td.num,th.r{text-align:right}td button{min-height:0;padding:0;border:0;backgroun
 <div class="acts"><button class="go" id="ps">저장</button><button type="button" id="pdel" hidden>삭제</button><button type="button" id="px">닫기</button></div></form><datalist id="lpl"></datalist></dialog>
 <style>
 dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#0008}
-dialog label{margin-top:14px}.vm{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#vq{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:16px}#vl{max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:6px}#vl div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-top:1px solid var(--line);font-size:15px}#vl div:first-child{border-top:0}#vl small{color:var(--dim);margin-left:6px}#vl button{min-height:34px;padding:0 10px;font-size:14px}#vl p{margin:10px 12px;color:var(--dim);font-size:14px}textarea{min-height:230px;line-height:1.6}
+dialog label{margin-top:14px}.am{margin-top:16px}.ah,.ar{display:grid;grid-template-columns:1.4fr 1fr 1.2fr auto;gap:6px;align-items:center}.ah{font-size:13px;color:var(--dim);margin-bottom:4px}.ar{margin-top:6px}.ar input{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:15px;width:100%;min-width:0}.ar button{min-height:40px;padding:0 10px;font-size:14px}#al:empty::after{content:'등록된 아이디가 없습니다. 아래 버튼으로 추가하세요.';display:block;padding:8px 0;color:var(--dim);font-size:14px}.vm{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#vq{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font-size:16px}#vl{max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:6px}#vl div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-top:1px solid var(--line);font-size:15px}#vl div:first-child{border-top:0}#vl small{color:var(--dim);margin-left:6px}#vl button{min-height:34px;padding:0 10px;font-size:14px}#vl p{margin:10px 12px;color:var(--dim);font-size:14px}textarea{min-height:230px;line-height:1.6}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#10131c;color:#fff;padding:8px 8px 8px 18px;border-radius:8px;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:transparent;border-color:#fff8;color:#fff}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">기본값·부서 설정</h2>
 <label>기본 사용부서<input id="sd"></label><label>기본 카드 뒷번호<input id="sc" inputmode="numeric" maxlength="4"></label>
 <label>부서 목록 (한 줄에 하나, "영역 / 부서")<textarea id="st"></textarea></label>
-<label>아이디별 카드 (한 줄에 하나, "아이디 / 카드 뒷번호 / 사용부서", 카드가 여러 장이면 쉼표로)<textarea id="sa" style="min-height:120px" placeholder="momos.production / 3458 / 생산부/물류
-momos.production1 / 1234 / 생산2팀"></textarea></label>
+<div class="am"><b>아이디별 카드</b><p class="hint" style="margin:2px 0 8px">카드가 여러 장이면 쉼표로 적으세요 (예: 3458, 1891)</p>
+<div class="ah"><span>아이디</span><span>카드 뒷번호</span><span>사용부서</span><span></span></div><div id="al"></div>
+<button type="button" id="aa" style="margin-top:8px">+ 아이디 추가</button></div>
 <p class="hint" style="margin:4px 0 0">관리 아이디(momos.admin)는 모든 카드 내역을 봅니다. 여기 적은 아이디는 자기 카드 내역만 보고 입력합니다.</p>
 <div class="vm"><b>주문업체 자동완성 목록</b> <span class="hint" id="vc"></span><p class="hint" style="margin:2px 0 8px">잘못 입력된 업체 이름을 지우면 주문업체 칸의 추천 목록에서 사라집니다. 이미 저장된 주문은 바뀌지 않습니다.</p>
 <input id="vq" type="search" placeholder="업체 이름 검색" aria-label="업체 검색"><div id="vl"></div></div>
@@ -391,7 +392,9 @@ let admin=false,myCards=[],myDept='',cardSel='';const seenCards=new Set();
 const byCard=l=>{for(const o of l)if(o.card)seenCards.add(String(o.card));return admin&&cardSel?l.filter(o=>String(o.card)===cardSel):l};
 const defCard=()=>admin?(cardSel||cfg.card):(myCards[0]||''),defDept=()=>myDept||cfg.dept;
 function cardOpts(){if(!admin)return;const a=[...new Set([...Object.values(cfg.accounts||{}).flatMap(x=>String(x.cards||'').split(/[,\s]+/)),cfg.card,...seenCards].filter(Boolean))].sort();const o='<option value="">모든 카드</option>'+a.map(c=>`<option value="${esc(c)}">카드 ${esc(c)}</option>`).join('');$('cs').innerHTML=$('fc').innerHTML=o;$('cs').value=$('fc').value=cardSel}
-const accText=()=>Object.entries(cfg.accounts||{}).map(([u,x])=>`${u} / ${x.cards||''} / ${x.dept||''}`).join('\n');
+function aRow(u='',c='',d=''){const e=document.createElement('div');e.className='ar';e.innerHTML=`<input class="au" placeholder="momos.production" aria-label="아이디" autocapitalize="off" spellcheck="false"><input class="ac" placeholder="3458" inputmode="numeric" aria-label="카드 뒷번호"><input class="ad" placeholder="생산부/물류" aria-label="사용부서"><button type="button" aria-label="이 줄 삭제">삭제</button>`;e.querySelector('.au').value=u;e.querySelector('.ac').value=c;e.querySelector('.ad').value=d;e.querySelector('button').onclick=()=>e.remove();$('al').append(e);return e}
+function accFill(){$('al').innerHTML='';Object.entries(cfg.accounts||{}).forEach(([u,x])=>aRow(u,x.cards||'',x.dept||''))}
+$('aa').onclick=()=>aRow().querySelector('.au').focus();
 const clean=r=>({...r,team:teamOf(r.team),amt:Number(r.amt)||0,date:String(r.date||''),ym:String(r.ym||'')});
 async function fetchMonth(k){return byCard((await api('month',{ym:k})).rows.map(clean))}
 async function fetchRange(a,b){return byCard((await api('range',{a,b})).rows.map(clean)).sort((x,y)=>x.ym<y.ym?-1:x.ym>y.ym?1:x.date<y.date?-1:x.date>y.date?1:(x.at||0)-(y.at||0))}
@@ -459,12 +462,12 @@ $('f').onsubmit=async e=>{
 function drawV(){const q=$('vq').value.trim().toLowerCase(),a=Object.keys(cfg.vendors||{}).sort((x,y)=>x.localeCompare(y,'ko')),l=a.filter(v=>!q||v.toLowerCase().includes(q));$('vc').textContent=`(${a.length}개)`;$('vl').innerHTML=l.length?l.map(v=>`<div><span>${esc(v)}<small>${esc(cfg.vendors[v]||'')}</small></span><button type="button" data-v="${esc(v)}">삭제</button></div>`).join(''):'<p>해당하는 업체가 없습니다.</p>'}
 $('vq').oninput=drawV;
 $('vl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';return}b.disabled=true;try{await api('setSettings',{patch:{vendors:{[v]:null}}});const n={...cfg.vendors};delete n[v];cfg.vendors=n;opts();drawV();$('sm').textContent=`'${v}'를 목록에서 지웠습니다.`}catch(x){b.disabled=false;$('sm').textContent=why(x)}};
-$('set').onclick=()=>{$('vq').value='';drawV();$('sd').value=cfg.dept;$('sc').value=cfg.card;$('st').value=cfg.teams.join('\n');$('sa').value=accText();$('sm').textContent='';$('dlg').showModal()};
+$('set').onclick=()=>{$('vq').value='';drawV();$('sd').value=cfg.dept;$('sc').value=cfg.card;$('st').value=cfg.teams.join('\n');accFill();$('sm').textContent='';$('dlg').showModal()};
 $('sx').onclick=()=>$('dlg').close();
 $('so').onclick=async()=>{const t=$('st').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!t.length)return $('sm').textContent='부서를 한 개 이상 입력해 주세요.';
   if(!cfgReady)return $('sm').textContent='설정을 아직 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.';
-  const acc={},badL=[];for(const l of $('sa').value.split('\n').map(x=>x.trim()).filter(Boolean)){const [u,c,d]=l.split('/').map(x=>x.trim());const cs=(c||'').split(/[,\s]+/).filter(Boolean);if(!u||!cs.length||cs.some(x=>!/^\d{3,4}$/.test(x)))badL.push(l);else acc[u.toLowerCase()]={cards:cs.join(','),dept:l.split('/').slice(2).join('/').trim()}}
-  if(badL.length)return $('sm').textContent='아이디별 카드 줄을 확인해 주세요: '+badL[0];
+  const acc={},badL=[];for(const e of $('al').querySelectorAll('.ar')){const u=e.querySelector('.au').value.trim().toLowerCase(),c=e.querySelector('.ac').value.trim(),d=e.querySelector('.ad').value.trim();if(!u&&!c&&!d)continue;const cs=c.split(/[,\s]+/).filter(Boolean);if(!u||!cs.length||cs.some(x=>!/^\d{3,4}$/.test(x)))badL.push(u||'(아이디 없음)');else if(acc[u])badL.push(u+' (중복)');else acc[u]={cards:cs.join(','),dept:d}}
+  if(badL.length)return $('sm').textContent='아이디별 카드를 확인해 주세요 (아이디와 숫자 3~4자리 카드 번호 필요): '+badL[0];
   const n={dept:$('sd').value.trim(),card:$('sc').value.trim(),teams:t,accounts:acc};try{await api('setSettings',{patch:n});cfg={...cfg,...n};if(!editing){$('dept').value=defDept();$('card').value=defCard()}cardOpts();opts();draw();$('dlg').close()}catch(e){$('sm').textContent=why(e)}};
 
 /* 엑셀: 원본 양식과 같은 열·서식·수식·차트 */
